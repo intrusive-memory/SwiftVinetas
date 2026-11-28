@@ -1,6 +1,6 @@
 ---
 type: doc
-updated: 2026-10-18
+updated: 2026-11-28
 ---
 
 # SwiftVinetas
@@ -22,7 +22,7 @@ SwiftVinetas generates sequential visual panels from text descriptions using FLU
 - **Multi-image conditioning** — Up to 3 reference images for character consistency across panels
 - **YAML prompt files** — Batch-generate panel sequences from structured prompt definitions
 - **Memory-aware** — Automatically selects quantization and loading strategy based on available RAM
-- **On-device only** — No cloud, no API keys, everything runs locally on Apple Silicon
+- **On-device by default** — The FLUX.2 and PixArt engines run locally on Apple Silicon; cloud models are opt-in, each behind your own API key
 
 ## Products
 
@@ -51,7 +51,7 @@ A host that only edits prompts links `VinetasUI` and `VinetasVocabulary`; see th
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/intrusive-memory/SwiftVinetas.git", from: "0.27.2")
+    .package(url: "https://github.com/intrusive-memory/SwiftVinetas.git", from: "0.28.0")
 ]
 ```
 
@@ -261,6 +261,8 @@ xcodebuild test -scheme SwiftVinetas-Package -destination 'platform=macOS'
 - [Test Analysis](docs/TEST_ANALYSIS.md) — Test-suite audit findings
 
 ## Status
+
+**v0.28.0** — Cloud model availability. `VinetasClient.cloudAvailability` (`CloudModelAvailability`) asks each vendor which models a key can use, caches the answer per provider for 24 hours (never storing key material), and drops a model or provider when a generation reports it gone or the key rejected. New `CloudEngineError.modelUnavailable`, `.keyRejected` and `.unsupportedAspectRatio`: a cloud request in an aspect ratio the model doesn't support is now refused before it's sent, instead of coming back a different shape (#116). The 4:1 strip on `gemini-nano-banana-2.1` and `gemini-3.1-flash-image`. CLI exit codes: a rejected key exits 78, a model the vendor no longer offers exits 69. swift-crypto 4 is accepted (`3.15.1..<5.0.0`), so SwiftVinetas can be linked beside SwiftEchada's `EchadaVoice`.
 
 **v0.27.2** — Three new cloud models: GPT Image 2.6 Flare and Sunburst (OpenAI) and Gemini 3.1 Flash Lite Image (Google, 1K output only). The default model is unchanged.
 
