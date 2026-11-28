@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.28.0] - 2026-11-28
+
 ### Added
 
 - The 4:1 strip for `gemini-nano-banana-2.1` and `gemini-3.1-flash-image`, the two Google models that document it (1K = 2048×512), in `CloudModelDescriptor` and `ModelSummary.cloud`. `GeminiImageClient` sends `"4:1"`. `gemini-3-pro-image`, `gemini-3.1-flash-lite-image` and the OpenAI models (3:1 limit) stay without it.
@@ -133,6 +135,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - glosa-av follow-up: a whitespace-only `prompt` should be treated as empty upstream. Until then
   `vinetas storyboard` reports it as a per-panel error.
 
-[Unreleased]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.27.2...HEAD
+[Unreleased]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.28.0...HEAD
+[0.28.0]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.27.2...v0.28.0
 [0.27.2]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.27.1...v0.27.2
 [0.26.0]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.25.0...v0.26.0
