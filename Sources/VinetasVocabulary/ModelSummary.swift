@@ -341,6 +341,27 @@ public struct ModelSummary: Hashable, Sendable, Identifiable, Codable {
     maxReferenceImages: 10
   )
 
+  /// Nano Banana 3 (cloud, Google).
+  public static let googleNanoBanana3 = ModelSummary(
+    id: "google-nano-banana-3",
+    displayName: "Nano Banana 3",
+    engineID: "cloud-google",
+    cliName: "google-nano-banana-3",
+    minimumMemoryGB: 0,
+    approximateDownloadSize: "Cloud",
+    defaultSteps: 1,
+    defaultGuidance: 1.0,
+    supportedAspectRatios: withStrip,
+    supportsSteps: false,
+    supportsGuidance: false,
+    supportsSeed: false,
+    supportsNegativePrompt: false,
+    engineName: "Gemini",
+    subtitle: "Google · ~$0.03–0.11/image",
+    isCloud: true,
+    maxReferenceImages: 10
+  )
+
   /// Nano Banana 2.1 (cloud, Google).
   public static let googleNanoBanana21 = ModelSummary(
     id: "google-nano-banana-2.1",
@@ -509,7 +530,7 @@ public struct ModelSummary: Hashable, Sendable, Identifiable, Codable {
     maxReferenceImages: 0
   )
 
-  /// The twelve cloud models, in the order of the core's cloud catalog.
+  /// The thirteen cloud models, in the order of the core's cloud catalog.
   ///
   /// Hand-maintained: this module links no networking, so it cannot read the
   /// core's cloud catalog. `SwiftVinetasTests` asserts the list equals the
@@ -519,6 +540,7 @@ public struct ModelSummary: Hashable, Sendable, Identifiable, Codable {
     openaiGPTImage26Sunburst,
     openaiGPTImage25Flare,
     openaiGPTImage25Sunburst,
+    googleNanoBanana3,
     googleNanoBanana21,
     googleGemini31FlashImage,
     googleGemini31FlashLiteImage,

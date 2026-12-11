@@ -171,8 +171,10 @@ private func reference() throws -> CGImage {
   try CloudHTTP.decodeImage(acceptancePNG, provider: .openAI)
 }
 
-/// Google documents 4:1 for these two only; see `docs/CLOUD_MODEL_SIZES.md`.
-private let stripModelIDs: Set<String> = ["gemini-nano-banana-2.1", "gemini-3.1-flash-image"]
+/// Google documents 4:1 for these three only; see `docs/CLOUD_MODEL_SIZES.md`.
+private let stripModelIDs: Set<String> = [
+  "gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3.1-flash-image",
+]
 
 // MARK: - AC-2 / AC-3
 
@@ -185,6 +187,7 @@ struct CloudModelAcceptanceTests {
     #expect(
       vendorIDs.isSuperset(of: [
         "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-3.1-flash-lite-image",
+        "gemini-nano-banana-3",
       ]))
   }
 

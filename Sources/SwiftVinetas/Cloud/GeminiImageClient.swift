@@ -24,7 +24,8 @@ struct GeminiImageClient: CloudProviderClient {
   var modelsEndpoint = URL(string: "https://generativelanguage.googleapis.com/v1beta/models")!
 
   /// The vendor's aspect-ratio presets. `4:1` is documented for
-  /// `gemini-nano-banana-2.1` and `gemini-3.1-flash-image` only;
+  /// `gemini-nano-banana-3`, `gemini-nano-banana-2.1` and
+  /// `gemini-3.1-flash-image` only;
   /// ``CloudImageEngine`` refuses it for the other models before this runs.
   static let aspectRatios: [(label: String, ratio: Double)] = [
     ("1:1", 1.0), ("3:2", 1.5), ("2:3", 2.0 / 3.0),

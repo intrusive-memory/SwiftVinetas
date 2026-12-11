@@ -14,16 +14,27 @@ import Testing
 
 private let liveEnabled = ProcessInfo.processInfo.environment["VINETAS_LIVE_CLOUD_TESTS"] == "1"
 
-/// The models this run covers: the three added by the roll-call mission.
-private let liveModels: [CloudModelDescriptor] = CloudModelDescriptor.all.filter {
-  ["gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-3.1-flash-lite-image"]
-    .contains($0.vendorModelID)
+/// Optional narrowing: `VINETAS_LIVE_MODELS` is a comma-separated list of vendor
+/// model IDs (pass it as `TEST_RUNNER_VINETAS_LIVE_MODELS` through `make`), so a
+/// run can bill only the model being added. Unset runs every model below.
+private let liveModelFilter: Set<String>? = ProcessInfo.processInfo
+  .environment["VINETAS_LIVE_MODELS"]
+  .map { Set($0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }) }
+
+private func selected(_ model: CloudModelDescriptor) -> Bool {
+  liveModelFilter?.contains(model.vendorModelID) ?? true
 }
 
-/// Existing models that gained the 4:1 strip in #116. Only that ratio is new for them.
+/// The models this run covers: the three added by the roll-call mission, and Nano Banana 3.
+private let liveModels: [CloudModelDescriptor] = CloudModelDescriptor.all.filter {
+  ["gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-3.1-flash-lite-image", "gemini-nano-banana-3"]
+    .contains($0.vendorModelID) && selected($0)
+}
+
+/// Models for which the 4:1 strip is new: the two that gained it in #116, and Nano Banana 3.
 private let stripModels: [CloudModelDescriptor] = CloudModelDescriptor.all.filter {
-  ["gemini-nano-banana-2.1", "gemini-3.1-flash-image"].contains($0.vendorModelID)
-    && $0.supportedAspectRatios.contains(.strip)
+  ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3.1-flash-image"].contains($0.vendorModelID)
+    && $0.supportedAspectRatios.contains(.strip) && selected($0)
 }
 
 // MARK: - Results
@@ -155,6 +166,18 @@ private let googleOneKSizes: [String: (width: Int, height: Int)] = [
   "9:16": (768, 1376), "21:9": (1584, 672), "4:1": (2064, 512),
 ]
 
+/// Nano Banana 3 has its own 1K table (aistudio.google.com/docs/image-generation,
+/// "Nano Banana 3" tab), matched exactly by the 2026-12-11 live run.
+private let nanoBanana3OneKSizes: [String: (width: Int, height: Int)] = [
+  "1:1": (1024, 1024), "3:2": (1248, 832), "9:16": (756, 1344), "16:9": (1344, 756),
+  "21:9": (1493, 640), "4:1": (2048, 512),
+]
+
+/// The documented 1K size for `ratio` on a Google model.
+private func googleOneKSize(_ model: CloudModelDescriptor, _ ratio: String) -> (width: Int, height: Int)? {
+  model.vendorModelID == "gemini-nano-banana-3" ? nanoBanana3OneKSizes[ratio] : googleOneKSizes[ratio]
+}
+
 /// The smallest request, at `ratio`, for which the OpenAI adapter sends an
 /// explicit size (the vendor needs at least 655,360 pixels).
 private func smallestOpenAISize(for ratio: AspectRatio) -> (width: Int, height: Int)? {
@@ -229,7 +252,7 @@ struct CloudModelLiveTests {
         let aspect = Double(ratio.desiredWidth) / Double(ratio.desiredHeight)
         width = aspect >= 1 ? 1024 : Int(1024 * aspect)
         height = aspect >= 1 ? Int(1024 / aspect) : 1024
-        expected = googleOneKSizes[GeminiImageClient.aspectRatio(width: width, height: height)]
+        expected = googleOneKSize(model, GeminiImageClient.aspectRatio(width: width, height: height))
       }
 
       var passed = false
@@ -265,7 +288,7 @@ struct CloudModelLiveTests {
     guard liveKey(for: model) != nil else { return await recordNoKey(model, check: check) }
     let engine = liveEngine(for: model)
     try await engine.loadModel(model, progress: { _ in })
-    let expected = googleOneKSizes["4:1"]
+    let expected = googleOneKSize(model, "4:1")
     var passed = false
     var dims = "-"
     var note = ""
