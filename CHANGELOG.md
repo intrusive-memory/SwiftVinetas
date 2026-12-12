@@ -1,5 +1,6 @@
 ---
 type: doc
+updated: 2026-12-11
 ---
 
 # Changelog
@@ -9,6 +10,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.29.0] - 2026-12-11
+
+### Added
+
+- Cloud model `gemini-nano-banana-3` (Google, `google-nano-banana-3`): first in `CloudProvider.google.models`, in `CloudModelDescriptor` and `ModelSummary.cloud` (now thirteen). The six Vinetas ratios including the 4:1 strip, 1K/2K/4K, up to 10 reference images. Google's new 1:4, 8:1 and 1:8 ratios and its 8K tier are not offered: `AspectRatio` has no such cases and Vinetas never asks for more than 4K.
+- `gemini-nano-banana-2.1` stays available, so existing storyboard files that name it still resolve.
+- `make test-cloud-models` takes an optional `TEST_RUNNER_VINETAS_LIVE_MODELS` (comma-separated vendor model IDs) to bill only the models named. The live test checks Nano Banana 3 against its own 1K size table.
+
+### Changed
+
+- SwiftAcervo floor raised to 0.26.0.
 
 ## [0.28.0] - 2026-11-28
 

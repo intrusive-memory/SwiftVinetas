@@ -109,7 +109,9 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
     case .openAI:
       return [.gptImage26Flare, .gptImage26Sunburst, .gptImage25Flare, .gptImage25Sunburst]
     case .google:
-      return [.nanoBanana21, .gemini31FlashImage, .gemini31FlashLiteImage, .gemini3ProImage]
+      return [
+        .nanoBanana3, .nanoBanana21, .gemini31FlashImage, .gemini31FlashLiteImage, .gemini3ProImage,
+      ]
     case .blackForestLabs: return [.flux2Pro, .flux2Flex]
     case .stabilityAI: return [.stableImageCore, .stableImageUltra]
     }

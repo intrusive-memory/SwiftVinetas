@@ -65,7 +65,7 @@ let package = Package(
     // the integrity-checkpoint work. Consumers must supply ACERVO_CDN_BASE_URL
     // (CLI / tests / CI) or the AcervoCDNBaseURL Info.plist key (UI apps).
     .package(
-      url: "https://github.com/intrusive-memory/SwiftAcervo.git", .upToNextMajor(from: "0.25.0")),
+      url: "https://github.com/intrusive-memory/SwiftAcervo.git", .upToNextMajor(from: "0.26.0")),
 
     // Componentized diffusion pipeline (protocols + infrastructure).
     // Floored at 0.9.0: removes the DiffusionPipeline.loadModels pre-flight memory

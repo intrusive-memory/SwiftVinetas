@@ -1,11 +1,11 @@
 ---
 type: doc
-updated: 2026-11-28
+updated: 2026-12-11
 ---
 
 # SwiftVinetas - AI Agent Instructions
 
-**Version**: 0.28.0
+**Version**: 0.29.0
 **Purpose**: Guide AI agents working on SwiftVinetas
 **Audience**: Claude Code, Gemini, and other AI development assistants
 

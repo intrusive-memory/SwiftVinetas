@@ -281,7 +281,7 @@ struct CloudKeyContainmentTests {
     }
     assertContained(allRequests)
 
-    // Every generation path is covered: all twelve models, in each mode.
+    // Every generation path is covered: all thirteen models, in each mode.
     let generations = allRequests.filter { $0.headers.isEmpty == false && $0.body.isEmpty == false }
     #expect(generations.count >= CloudModelDescriptor.all.count)
     #expect(errors.count >= CloudModelDescriptor.all.count * 2)

@@ -119,7 +119,7 @@ struct CloudCatalogTests {
   func cloudModelIDsAreUniqueAndResolvable() {
     let ids = CloudModelDescriptor.all.map(\.id)
     #expect(Set(ids).count == ids.count)
-    #expect(ids.count == 12)
+    #expect(ids.count == 13)
     for model in CloudModelDescriptor.all {
       #expect(CloudModelDescriptor.byID[model.id] == model)
       #expect(model.engineID.hasPrefix("cloud-"))
@@ -128,6 +128,15 @@ struct CloudCatalogTests {
       #expect(model.approximateDownloadSize == "Cloud")
       #expect(!model.supportedAspectRatios.isEmpty)
     }
+  }
+
+  @Test("Nano Banana 3 leads Google's models and 2.1 stays offered")
+  func nanoBanana3IsGoogleDefault() {
+    #expect(CloudProvider.google.models.first == CloudModelDescriptor.nanoBanana3)
+    #expect(CloudProvider.google.models.contains(CloudModelDescriptor.nanoBanana21))
+    #expect(CloudModelDescriptor.nanoBanana3.vendorModelID == "gemini-nano-banana-3")
+    #expect(CloudModelDescriptor.byID["google-nano-banana-3"] == CloudModelDescriptor.nanoBanana3)
+    #expect(CloudModelDescriptor.nanoBanana3.supportedAspectRatios.contains(.strip))
   }
 
   @Test("the CLI name of a cloud model is its full id")
@@ -480,6 +489,7 @@ struct CloudImageEngineTests {
     #expect(stability.supports(.negativePrompt))
 
     #expect(openAI.maxReferenceImages(for: CloudModelDescriptor.gptImage25Flare) == 10)
+    #expect(google.maxReferenceImages(for: CloudModelDescriptor.nanoBanana3) == 10)
     #expect(google.maxReferenceImages(for: CloudModelDescriptor.nanoBanana21) == 10)
     #expect(google.maxReferenceImages(for: CloudModelDescriptor.gemini3ProImage) == 6)
     #expect(bfl.maxReferenceImages(for: CloudModelDescriptor.flux2Pro) == 0)

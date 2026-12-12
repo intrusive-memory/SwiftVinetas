@@ -128,8 +128,8 @@ public struct Generate: AsyncParsableCommand {
     help: ArgumentHelp(
       "Reference (conditioning) image path, or - to read one from stdin. Repeatable.",
       discussion: """
-        The limit is per model: 3 for klein4b, 10 for the OpenAI models and
-        Nano Banana 2.1 / Gemini 3.1 Flash Image, 6 for Gemini 3 Pro Image.
+        The limit is per model: 3 for klein4b, 10 for the OpenAI models,
+        Nano Banana 3 / 2.1 and Gemini 3.1 Flash Image, 6 for Gemini 3 Pro Image.
         PixArt, BFL, and Stability models take none. `vinetas list --json`
         reports maxReferenceImages for every model.
         """

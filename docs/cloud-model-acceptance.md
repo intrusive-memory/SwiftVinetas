@@ -1,7 +1,7 @@
 ---
 type: report
 title: Cloud model acceptance results
-updated: 2026-11-27
+updated: 2026-12-11
 ---
 
 # Cloud model acceptance results
@@ -61,3 +61,27 @@ Other findings:
 - The OpenAI edits endpoint and Flash Lite both accepted 11 references. The limit of
   10 is Vinetas's own cap, not the vendor's.
 - Flash Lite uses Google's shared 1K sizes for all five Vinetas ratios.
+
+## Nano Banana 3 (2026-12-11)
+
+Run with `TEST_RUNNER_VINETAS_LIVE_MODELS=gemini-nano-banana-3 make test-cloud-models`, so only
+this model was billed. The first run failed the six AC-5 size checks because the test
+expected 2.1's 1K sizes. Nano Banana 3 has its own, smaller 1K table on Google's
+image-generation page ("Nano Banana 3" tab), and every size below matches it. The test now
+uses that table for this model.
+
+| Model | Check | Result | Actual dimensions | Vendor reference limit | Approx. cost | Note |
+| --- | --- | --- | --- | --- | --- | --- |
+| gemini-nano-banana-3 | AC-4 listed | pass | - | - | none | listed as gemini-nano-banana-3 |
+| gemini-nano-banana-3 | AC-5 ratio square | pass | 1024x1024 | - | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-5 ratio wide | pass | 1344x756 | - | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-5 ratio ultrawide | pass | 1493x640 | - | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-5 ratio portrait | pass | 756x1344 | - | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-5 ratio panel | pass | 1248x832 | - | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-5 ratio strip | pass | 2048x512 | - | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-5 ratio strip | pass | 2048x512 | - | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-6 1 reference | pass | - | declared 10 | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-6 10 references | pass | - | declared 10 | billed (~$0.03–0.11/image) |  |
+| gemini-nano-banana-3 | AC-6 11 references (direct) | pass | - | vendor accepted 11: limit is Vinetas's own cap | billed if accepted |  |
+| gemini-nano-banana-3 | AC-7 invalid size | pass | - | - | unbilled | HTTP 400 |
+| gemini-nano-banana-3 | AC-7 misspelled model | pass | - | - | unbilled | modelUnavailable |
