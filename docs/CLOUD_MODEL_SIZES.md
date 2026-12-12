@@ -52,6 +52,7 @@ nearest Google ratio: ultrawide → 21:9, panel → 3:2.
 
 | Model | Tiers | Vinetas ratios | Reference images (documented) |
 |---|---|---|---|
+| `gemini-nano-banana-3` | 1K, 2K, 4K (vendor also has 8K; Vinetas never asks above 4K) | all six, including strip (4:1); vendor also has 1:4, 8:1, 1:8, which Vinetas has no ratio for | 14 total (Vinetas sends up to 10) |
 | `gemini-nano-banana-2.1` | 1K, 2K, 4K | all six, including strip (4:1) | 14 (10 objects + 4 characters) |
 | `gemini-3.1-flash-image` | 512px, 1K, 2K, 4K | all six, including strip (4:1) | 14 (10 objects + 4 characters) |
 | `gemini-3-pro-image` | 1K, 2K, 4K | five; **no 4:1** | 14 (6 objects + 5 characters + 3 style) |
@@ -79,6 +80,7 @@ Each model's min and max, by its own tiers:
 
 | Model | Min (1:1) | Max |
 |---|---|---|
+| `gemini-nano-banana-3` | 1024×1024 | own 1K table, smaller than 2.1's: 1344×756 (16:9), 756×1344 (9:16), 1493×640 (21:9), 1248×832 (3:2), 2048×512 (4:1); 4K: 4096×4096 (1:1); vendor 8K: 8192×8192 (1:1) |
 | `gemini-nano-banana-2.1` | 1024×1024 | 4K: 4096×4096 (1:1), 5504×3072 (16:9), 4:1 unverified |
 | `gemini-3.1-flash-image` | 512×512 (512px tier; Vinetas uses 1K and up) | as 2.1 |
 | `gemini-3-pro-image` | 1024×1024 | 4K: 4096×4096 (1:1), 5504×3072 (16:9); no 4:1 |

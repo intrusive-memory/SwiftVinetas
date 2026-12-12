@@ -208,10 +208,33 @@ public struct CloudModelDescriptor: ModelDescriptor, Hashable {
     vendorAliases: ["gpt-image-2.5-sunburst-2026-09-08"]
   )
 
-  /// Google's image models take up to 10 object references (Nano Banana 2.1,
-  /// 3.1 Flash Image) or 6 (3 Pro Image), inline as base64 `image` blocks.
+  /// Google's image models take up to 10 object references (Nano Banana 3,
+  /// Nano Banana 2.1, 3.1 Flash Image) or 6 (3 Pro Image), inline as base64
+  /// `image` blocks.
   ///
-  /// Google `gemini-nano-banana-2.1`, the recommended default. Aspect-ratio
+  /// Google `gemini-nano-banana-3`, the recommended default. The vendor also
+  /// documents 1:4, 8:1 and 1:8 and an 8K tier; Vinetas's ``AspectRatio`` has
+  /// no such cases and never asks for more than 4K, so they are not offered.
+  /// Aspect-ratio presets, including 4:1 (1K = 2048×512), and a 1K/2K/4K size
+  /// tier; no steps, guidance, seed, or negative prompt.
+  /// Source: `docs/CLOUD_MODEL_SIZES.md`.
+  public static let nanoBanana3 = CloudModelDescriptor(
+    id: "google-nano-banana-3",
+    displayName: "Nano Banana 3",
+    provider: .google,
+    vendorModelID: "gemini-nano-banana-3",
+    defaultSteps: 1,
+    defaultGuidance: 1.0,
+    supportedAspectRatios: withStripRatios,
+    supportsSteps: false,
+    supportsGuidance: false,
+    supportsSeed: false,
+    supportsNegativePrompt: false,
+    pricingHint: "~$0.03–0.11/image",
+    maxReferenceImages: 10
+  )
+
+  /// Google `gemini-nano-banana-2.1`, the previous default; still offered. Aspect-ratio
   /// presets, including 4:1 (1K = 2048×512), and a 1K/2K/4K size tier; no
   /// steps, guidance, seed, or negative prompt. Source: `docs/CLOUD_MODEL_SIZES.md`.
   public static let nanoBanana21 = CloudModelDescriptor(
