@@ -27,13 +27,17 @@ private func selected(_ model: CloudModelDescriptor) -> Bool {
 
 /// The models this run covers: the three added by the roll-call mission, and Nano Banana 3.
 private let liveModels: [CloudModelDescriptor] = CloudModelDescriptor.all.filter {
-  ["gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-3.1-flash-lite-image", "gemini-nano-banana-3"]
-    .contains($0.vendorModelID) && selected($0)
+  [
+    "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gemini-3.1-flash-lite-image",
+    "gemini-nano-banana-3",
+  ]
+  .contains($0.vendorModelID) && selected($0)
 }
 
 /// Models for which the 4:1 strip is new: the two that gained it in #116, and Nano Banana 3.
 private let stripModels: [CloudModelDescriptor] = CloudModelDescriptor.all.filter {
-  ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3.1-flash-image"].contains($0.vendorModelID)
+  ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3.1-flash-image"].contains(
+    $0.vendorModelID)
     && $0.supportedAspectRatios.contains(.strip) && selected($0)
 }
 
@@ -174,8 +178,11 @@ private let nanoBanana3OneKSizes: [String: (width: Int, height: Int)] = [
 ]
 
 /// The documented 1K size for `ratio` on a Google model.
-private func googleOneKSize(_ model: CloudModelDescriptor, _ ratio: String) -> (width: Int, height: Int)? {
-  model.vendorModelID == "gemini-nano-banana-3" ? nanoBanana3OneKSizes[ratio] : googleOneKSizes[ratio]
+private func googleOneKSize(_ model: CloudModelDescriptor, _ ratio: String) -> (
+  width: Int, height: Int
+)? {
+  model.vendorModelID == "gemini-nano-banana-3"
+    ? nanoBanana3OneKSizes[ratio] : googleOneKSizes[ratio]
 }
 
 /// The smallest request, at `ratio`, for which the OpenAI adapter sends an
@@ -252,7 +259,8 @@ struct CloudModelLiveTests {
         let aspect = Double(ratio.desiredWidth) / Double(ratio.desiredHeight)
         width = aspect >= 1 ? 1024 : Int(1024 * aspect)
         height = aspect >= 1 ? Int(1024 / aspect) : 1024
-        expected = googleOneKSize(model, GeminiImageClient.aspectRatio(width: width, height: height))
+        expected = googleOneKSize(
+          model, GeminiImageClient.aspectRatio(width: width, height: height))
       }
 
       var passed = false
