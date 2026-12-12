@@ -1,6 +1,6 @@
 ---
 type: doc
-updated: 2026-11-28
+updated: 2026-12-11
 ---
 
 # SwiftVinetas
@@ -261,6 +261,8 @@ xcodebuild test -scheme SwiftVinetas-Package -destination 'platform=macOS'
 - [Test Analysis](docs/TEST_ANALYSIS.md) — Test-suite audit findings
 
 ## Status
+
+**v0.29.0** — Nano Banana 3. `gemini-nano-banana-3` (`google-nano-banana-3`) is now Google's first cloud model: the six Vinetas ratios including the 4:1 strip, 1K/2K/4K, up to 10 reference images. Nano Banana 2.1 stays available. `make test-cloud-models` takes an optional `TEST_RUNNER_VINETAS_LIVE_MODELS` filter. SwiftAcervo floor raised to 0.26.0.
 
 **v0.28.0** — Cloud model availability. `VinetasClient.cloudAvailability` (`CloudModelAvailability`) asks each vendor which models a key can use, caches the answer per provider for 24 hours (never storing key material), and drops a model or provider when a generation reports it gone or the key rejected. New `CloudEngineError.modelUnavailable`, `.keyRejected` and `.unsupportedAspectRatio`: a cloud request in an aspect ratio the model doesn't support is now refused before it's sent, instead of coming back a different shape (#116). The 4:1 strip on `gemini-nano-banana-2.1` and `gemini-3.1-flash-image`. CLI exit codes: a rejected key exits 78, a model the vendor no longer offers exits 69. swift-crypto 4 is accepted (`3.15.1..<5.0.0`), so SwiftVinetas can be linked beside SwiftEchada's `EchadaVoice`.
 
