@@ -1,11 +1,11 @@
 ---
 type: doc
-updated: 2026-12-11
+updated: 2026-12-25
 ---
 
 # SwiftVinetas - AI Agent Instructions
 
-**Version**: 0.29.0-dev
+**Version**: 0.30.0
 **Purpose**: Guide AI agents working on SwiftVinetas
 **Audience**: Claude Code, Gemini, and other AI development assistants
 
@@ -57,7 +57,7 @@ A host that only edits prompts links `VinetasUI` and `VinetasVocabulary`; see th
 ## Queryable Codemap
 
 A prebuilt [graphify](https://pypi.org/project/graphifyy/) knowledge graph of this
-codebase lives in [`graphify-out/`](graphify-out/) (4347 nodes · 7458 edges). **Prefer
+codebase lives in [`graphify-out/`](graphify-out/) (4865 nodes · 8599 edges). **Prefer
 querying it before grepping** for architecture or "what connects to what" questions:
 
 ```bash

@@ -1,6 +1,6 @@
 ---
 type: doc
-updated: 2026-12-11
+updated: 2026-12-25
 ---
 
 # SwiftVinetas
@@ -261,6 +261,8 @@ xcodebuild test -scheme SwiftVinetas-Package -destination 'platform=macOS'
 - [Test Analysis](docs/TEST_ANALYSIS.md) — Test-suite audit findings
 
 ## Status
+
+**v0.30.0** — Breaking: the Black Forest Labs and Stability AI cloud vendors are removed (`CloudProvider.blackForestLabs`, `.stabilityAI`, their four models and `BFL_API_KEY` / `STABILITY_API_KEY`). Neither had been verified against its live service. Cloud generation supports OpenAI and Google. On-device FLUX.2 is unchanged.
 
 **v0.29.0** — Nano Banana 3. `gemini-nano-banana-3` (`google-nano-banana-3`) is now Google's first cloud model: the six Vinetas ratios including the 4:1 strip, 1K/2K/4K, up to 10 reference images. Nano Banana 2.1 stays available. `make test-cloud-models` takes an optional `TEST_RUNNER_VINETAS_LIVE_MODELS` filter. SwiftAcervo floor raised to 0.26.0.
 
