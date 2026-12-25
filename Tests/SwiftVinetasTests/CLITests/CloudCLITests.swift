@@ -159,10 +159,10 @@ struct CloudCLITests {
   func cliModelResolution() {
     #expect(CLIModel.resolve("klein4b") == .klein4b)
     #expect(CLIModel.resolve("pixart-sigma") == .pixartSigma)
-    let cloud = CLIModel.resolve("bfl-flux-2-pro")
+    let cloud = CLIModel.resolve("google-nano-banana-3")
     #expect(cloud?.isCloud == true)
-    #expect(cloud?.cloud == CloudModelDescriptor.flux2Pro)
-    #expect(cloud?.name == "bfl-flux-2-pro")
+    #expect(cloud?.cloud == CloudModelDescriptor.nanoBanana3)
+    #expect(cloud?.name == "google-nano-banana-3")
     #expect(cloud?.local == nil)
     #expect(CLIModel.resolve("gpt-image-2.5-flare") == nil)
     #expect(CLIModel.resolve("") == nil)
@@ -199,9 +199,9 @@ struct CloudCLITests {
     #expect(CLIExitCode.code(for: .missingAPIKey(.openAI)) == 78)
     #expect(CLIExitCode.code(for: .moderated(provider: .google)) == 65)
     #expect(CLIExitCode.code(for: .httpStatus(provider: .openAI, status: 500, message: nil)) == 69)
-    #expect(CLIExitCode.code(for: .timedOut(provider: .blackForestLabs)) == 69)
+    #expect(CLIExitCode.code(for: .timedOut(provider: .openAI)) == 69)
     #expect(CLIExitCode.code(for: .invalidResponse(provider: .google, detail: "x")) == 69)
-    #expect(CLIExitCode.code(for: .imageDecodingFailed(provider: .stabilityAI)) == 69)
+    #expect(CLIExitCode.code(for: .imageDecodingFailed(provider: .google)) == 69)
     #expect(
       CLIExitCode.code(for: .modelUnavailable(provider: .openAI, modelID: "x", reason: nil)) == 69)
     for reason in CloudEngineError.KeyRejectionReason.allCases {
@@ -334,31 +334,36 @@ struct CloudCLITests {
     #expect(!result.stderr.contains(Self.secret))
   }
 
-  @Test("--lora, --preview, and -r are refused for a cloud model before any network call")
+  @Test("--lora, --preview, and too many -r are refused for a cloud model before any network call")
   func cloudRefusals() async throws {
     defer { CLIStubURLProtocol.reset() }
     let client = Self.makeClient(
-      keys: [.blackForestLabs: Self.secret], providers: [.blackForestLabs])
+      keys: [.google: Self.secret], providers: [.google])
     let dir = try Self.tempDir()
     defer { try? FileManager.default.removeItem(at: dir) }
     let reference = dir.appendingPathComponent("ref.png")
     try vendorPNG.write(to: reference)
 
     let lora = try await Self.runExpectingError(client: client) {
-      try await Generate.parse(["p", "--model", "bfl-flux-2-pro", "--lora", "/tmp/x.safetensors"])
-        .run()
+      try await Generate.parse([
+        "p", "--model", "google-nano-banana-3", "--lora", "/tmp/x.safetensors",
+      ])
+      .run()
     }
     #expect(lora.error is ValidationError)
     #expect("\(lora.error)".contains("LoRA"))
 
     let preview = try await Self.runExpectingError(client: client) {
-      try await Generate.parse(["p", "--model", "bfl-flux-2-pro", "--preview"]).run()
+      try await Generate.parse(["p", "--model", "google-nano-banana-3", "--preview"]).run()
     }
     #expect(preview.error is ValidationError)
     #expect("\(preview.error)".contains("on-device"))
 
+    // One more than the model takes.
+    let limit = CloudModelDescriptor.nanoBanana3.maxReferenceImages
+    let tooMany = Array(repeating: ["-r", reference.path], count: limit + 1).flatMap { $0 }
     let refs = try await Self.runExpectingError(client: client) {
-      try await Generate.parse(["p", "--model", "bfl-flux-2-pro", "-r", reference.path]).run()
+      try await Generate.parse(["p", "--model", "google-nano-banana-3"] + tooMany).run()
     }
     #expect(refs.error is VinetasError)
 
@@ -451,10 +456,10 @@ struct CloudCLITests {
       cloudCapabilityWarnings(
         for: flare, steps: nil, guidance: nil, seed: nil, negative: nil, aspect: .wide
       ).isEmpty)
-    // Models that take explicit sizes support every aspect.
+    // Models that document 4:1 support every aspect.
     #expect(
       cloudCapabilityWarnings(
-        for: .flux2Pro, steps: nil, guidance: nil, seed: nil, negative: nil, aspect: .strip
+        for: .nanoBanana3, steps: nil, guidance: nil, seed: nil, negative: nil, aspect: .strip
       ).isEmpty)
   }
 
@@ -477,7 +482,7 @@ struct CloudCLITests {
   @Test("list --json reports cloud rows with key status and never leaks the key")
   func listJSON() async throws {
     let client = Self.makeClient(
-      keys: [.openAI: Self.secret], providers: [.openAI, .blackForestLabs])
+      keys: [.openAI: Self.secret], providers: [.openAI, .google])
 
     let result = try await StdioCapture.run {
       _ = try await Self.run(client: client) {
@@ -501,30 +506,26 @@ struct CloudCLITests {
     #expect(openAI["provider"] as? String == "openai")
     #expect(openAI["supportsSeed"] as? Bool == false)
 
-    let bfl = try #require(entries.first { $0["model"] as? String == "bfl-flux-2-pro" })
-    #expect(bfl["configured"] as? Bool == false)
-    #expect(bfl["isDownloaded"] as? Bool == false)
-    #expect(bfl["keySource"] == nil)
-    #expect(bfl["environmentVariable"] as? String == "BFL_API_KEY")
+    let google = try #require(
+      entries.first { $0["model"] as? String == "google-nano-banana-3" })
+    #expect(google["configured"] as? Bool == false)
+    #expect(google["isDownloaded"] as? Bool == false)
+    #expect(google["keySource"] == nil)
+    #expect(google["environmentVariable"] as? String == "GEMINI_API_KEY")
 
-    // Only registered providers appear; the local mock row is still there.
-    #expect(entries.contains { $0["model"] as? String == "google-nano-banana-2.1" } == false)
+    // The local mock row is still there.
     #expect(entries.contains { $0["cloud"] as? Bool == false })
-    // Catalog order: both OpenAI rows precede the BFL rows.
+    // Catalog order: the OpenAI rows precede the Google rows.
     let cloudIDs = entries.compactMap {
       $0["cloud"] as? Bool == true ? $0["model"] as? String : nil
     }
     #expect(
-      cloudIDs == [
-        "openai-gpt-image-2.6-flare", "openai-gpt-image-2.6-sunburst",
-        "openai-gpt-image-2.5-flare", "openai-gpt-image-2.5-sunburst", "bfl-flux-2-pro",
-        "bfl-flux-2-flex",
-      ])
+      cloudIDs == (CloudProvider.openAI.models + CloudProvider.google.models).map(\.id))
   }
 
   @Test("list (table) prints a cloud section with key status and the variable to set")
   func listTable() async throws {
-    let client = Self.makeClient(keys: [.stabilityAI: Self.secret], providers: [.stabilityAI])
+    let client = Self.makeClient(keys: [.google: Self.secret], providers: [.google])
     let result = try await StdioCapture.run {
       _ = try await Self.run(client: client) {
         try await ListModels.parse([]).run()
@@ -532,9 +533,11 @@ struct CloudCLITests {
     }
     let stdout = String(decoding: result.stdout, as: UTF8.self)
     #expect(stdout.contains("Cloud models"))
-    #expect(stdout.contains("stability-core"))
+    #expect(stdout.contains("google-nano-banana-3"))
+    // Only registered providers appear.
+    #expect(!stdout.contains("openai-gpt-image"))
     #expect(stdout.contains("configured (memory)"))
-    #expect(stdout.contains("STABILITY_API_KEY"))
+    #expect(stdout.contains("GEMINI_API_KEY"))
     #expect(!stdout.contains(Self.secret))
   }
 
@@ -553,17 +556,17 @@ struct CloudCLITests {
 
   @Test("info for a cloud model prints vendor, capabilities, and the not-configured hint")
   func infoCloudModel() async throws {
-    let client = Self.makeClient(keys: [:], providers: [.blackForestLabs])
+    let client = Self.makeClient(keys: [:], providers: [.google])
     let result = try await StdioCapture.run {
       _ = try await Self.run(client: client) {
-        try await Info.parse(["--model", "bfl-flux-2-flex"]).run()
+        try await Info.parse(["--model", "google-nano-banana-3"]).run()
       }
     }
     let stdout = String(decoding: result.stdout, as: UTF8.self)
-    #expect(stdout.contains("Vendor:             Black Forest Labs"))
-    #expect(stdout.contains("Vendor model:       flux-2-flex"))
-    #expect(stdout.contains("steps yes · guidance yes · seed yes · negative prompt no"))
-    #expect(stdout.contains("not configured — set BFL_API_KEY"))
+    #expect(stdout.contains("Vendor:             Google"))
+    #expect(stdout.contains("Vendor model:       gemini-nano-banana-3"))
+    #expect(stdout.contains("steps no · guidance no · seed no · negative prompt no"))
+    #expect(stdout.contains("not configured — set GEMINI_API_KEY"))
     #expect(!stdout.contains("Settings"))
     #expect(stdout.contains("not Pro-gated"))
   }
@@ -592,7 +595,7 @@ struct CloudCLITests {
     "storyboard resolves a cloud shot model, drops preview and lora, and warns per ignored flag")
   func storyboardPlanWithCloudModel() async throws {
     let shot = Shot(
-      documentIndex: 0, prompt: "a lighthouse", style: nil, model: "bfl-flux-2-pro",
+      documentIndex: 0, prompt: "a lighthouse", style: nil, model: "google-nano-banana-3",
       aspect: "wide", width: nil, height: nil, steps: 12, guidance: nil, seed: 3,
       negative: "blurry", lora: "/tmp/x.safetensors", loraScale: nil, output: nil, preview: true)
 
@@ -602,15 +605,16 @@ struct CloudCLITests {
     }
     let resolved = try #require(plan)
     #expect(resolved.model.isCloud)
-    #expect(resolved.model.cloud == CloudModelDescriptor.flux2Pro)
+    #expect(resolved.model.cloud == CloudModelDescriptor.nanoBanana3)
     #expect(resolved.usePreview == false)
     #expect(resolved.style.loraPath == nil)
     #expect(resolved.style.steps == 12)  // kept in the request; the vendor ignores it
-    #expect(stderr.contains("Panel 2: bfl-flux-2-pro is a cloud model and cannot apply a LoRA"))
-    #expect(stderr.contains("Panel 2: warning: bfl-flux-2-pro does not take a step count"))
+    #expect(
+      stderr.contains("Panel 2: google-nano-banana-3 is a cloud model and cannot apply a LoRA"))
+    #expect(stderr.contains("Panel 2: warning: google-nano-banana-3 does not take a step count"))
     #expect(stderr.contains("--negative is sent in the prompt as an \"Avoid:\" line"))
-    #expect(!stderr.contains("--seed ignored"))  // FLUX.2 [pro] honours seeds
-    #expect(stderr.contains("ignoring preview for 'bfl-flux-2-pro'"))
+    #expect(stderr.contains("--seed ignored"))
+    #expect(stderr.contains("ignoring preview for 'google-nano-banana-3'"))
   }
 
   @Test("storyboard with a cloud fleet model and no key stops on panel 1 with exit 78")

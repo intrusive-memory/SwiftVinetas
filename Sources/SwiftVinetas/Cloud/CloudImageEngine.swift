@@ -66,8 +66,6 @@ public actor CloudImageEngine: ImageGenerationEngine {
     switch provider {
     case .openAI: return OpenAIImageClient()
     case .google: return GeminiImageClient()
-    case .blackForestLabs: return BFLImageClient()
-    case .stabilityAI: return StabilityImageClient()
     }
   }
 
@@ -140,7 +138,7 @@ public actor CloudImageEngine: ImageGenerationEngine {
 
     // Refuse a shape the model can't produce before anything is sent. The
     // adapters would otherwise fall back (OpenAI: size `auto`) or snap to a
-    // different preset (Google, Stability), and the caller would get a
+    // different preset (Google), and the caller would get a
     // different shape than asked for, silently.
     let requestedRatio = CloudDimensions.nearestAspectRatio(
       width: request.width, height: request.height)

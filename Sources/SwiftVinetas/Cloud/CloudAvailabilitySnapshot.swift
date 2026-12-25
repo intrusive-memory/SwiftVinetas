@@ -188,7 +188,7 @@ public struct CloudAvailabilitySnapshot: Codable, Sendable, Equatable {
   // MARK: Vendor listing mapping (used by the availability service)
 
   /// Maps a vendor listing to our model IDs and shutdown dates for `provider`.
-  /// A listing that doesn't list models (BFL, Stability) maps to every known
+  /// A listing that doesn't list models maps to every known
   /// model of the provider (R-9). Shutdown dates are matched whether or not the
   /// model was listed; the earliest date wins when several vendor IDs match.
   static func mapping(

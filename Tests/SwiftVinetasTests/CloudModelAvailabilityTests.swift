@@ -365,14 +365,14 @@ struct CloudModelAvailabilityTests {
 
   @Test("A vendor that can't list models confirms every known model as .unsupported")
   func keyVerifiedOnlyIsUnsupported() async {
-    let client = FakeListingClient(.blackForestLabs) { .keyVerifiedOnly }
+    let client = FakeListingClient(.google) { .keyVerifiedOnly }
     let harness = Harness(
-      keys: [.blackForestLabs: "bfl-test-key-not-real"], clients: [.blackForestLabs: client])
+      keys: [.google: "google-test-key-not-real"], clients: [.google: client])
     defer { harness.cleanUp() }
 
-    let snapshot = await harness.service.refresh(.blackForestLabs)
+    let snapshot = await harness.service.refresh(.google)
     #expect(snapshot.status == .unsupported)
-    #expect(snapshot.modelIDs == Set(CloudProvider.blackForestLabs.models.map(\.id)))
+    #expect(snapshot.modelIDs == Set(CloudProvider.google.models.map(\.id)))
   }
 
   // MARK: Single-flight (R-21)
@@ -460,20 +460,19 @@ struct CloudModelAvailabilityTests {
     let openAI = FakeListingClient(.openAI) {
       CloudVendorListing(modelIDs: Set(openAIKept.map(\.vendorModelID)))
     }
-    let stability = FakeListingClient(.stabilityAI) { .keyVerifiedOnly }
-    // Google and BFL have no key, so they are never asked.
+    let google = FakeListingClient(.google) { .keyVerifiedOnly }
     let harness = Harness(
-      keys: [.openAI: "openai-test-key-not-real", .stabilityAI: "stability-test-key-not-real"],
-      clients: [.openAI: openAI, .stabilityAI: stability])
+      keys: [.openAI: "openai-test-key-not-real", .google: "google-test-key-not-real"],
+      clients: [.openAI: openAI, .google: google])
     defer { harness.cleanUp() }
 
     let models = await harness.service.availableModels()
     let expected =
       [CloudProvider.openAI.models[0], CloudProvider.openAI.models[2]]
-      + CloudProvider.stabilityAI.models
+      + CloudProvider.google.models
     #expect(models.map(\.id) == expected.map(\.id))
     #expect(openAI.requests == 1)
-    #expect(stability.requests == 1)
+    #expect(google.requests == 1)
 
     #expect(await harness.service.isAvailable(CloudProvider.openAI.models[0].id))
     #expect(await harness.service.isAvailable(CloudProvider.openAI.models[1].id) == false)
@@ -912,11 +911,11 @@ struct CloudAvailabilitySmartExpiryTests {
   @Test("A key-check-only snapshot re-maps to every known model; key errors stay empty")
   func remapUnsupportedAndRejected() {
     let unsupported = CloudAvailabilitySnapshot(
-      provider: .blackForestLabs, status: .unreachable, modelIDs: [],
+      provider: .google, status: .unreachable, modelIDs: [],
       checkedAt: Date(timeIntervalSince1970: 1_800_000_000), vendorListsModels: false,
       catalogDigest: otherDigest
     ).remappedForCurrentCatalog()
-    #expect(unsupported.modelIDs == Set(CloudProvider.blackForestLabs.models.map(\.id)))
+    #expect(unsupported.modelIDs == Set(CloudProvider.google.models.map(\.id)))
 
     let rejected = CloudAvailabilitySnapshot(
       provider: .openAI, status: .keyRejected(reason: .invalid),

@@ -348,13 +348,13 @@ struct CloudModelAcceptanceTests {
     }
   }
 
-  @Test("OpenAI, Google and Stability each have a ratio to refuse")
+  @Test("OpenAI and Google each have a ratio to refuse")
   func everyRefusingProviderIsCovered() {
     let covered = Set(
       CloudModelDescriptor.all.filter {
         $0.supportedAspectRatios.count < AspectRatio.allCases.count
       }.map(\.provider))
-    #expect(covered.isSuperset(of: [.openAI, .google, .stabilityAI]))
+    #expect(covered.isSuperset(of: [.openAI, .google]))
   }
 
   @Test("an off-preset size nearer an unsupported ratio is refused too")

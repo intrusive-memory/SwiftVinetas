@@ -120,7 +120,7 @@ vinetas list
 
 # Cloud models — your own API key, billed by the vendor, never Pro-gated
 OPENAI_API_KEY=… vinetas generate "A detective" --model openai-gpt-image-2.5-flare
-BFL_API_KEY=…    vinetas storyboard script.fountain --model bfl-flux-2-pro
+GEMINI_API_KEY=… vinetas storyboard script.fountain --model google-nano-banana-3
 ```
 
 #### GLOSA 2.0 storyboards and render records
@@ -203,9 +203,9 @@ Models are downloaded from HuggingFace on first use and cached in the App Group 
 
 ### Cloud models
 
-Thirteen commercial models run side by side with the on-device engines, each behind the user's own API key: OpenAI (`openai-gpt-image-2.6-flare`, `openai-gpt-image-2.6-sunburst`, `openai-gpt-image-2.5-flare`, `openai-gpt-image-2.5-sunburst`), Google (`google-nano-banana-3`, `google-nano-banana-2.1`, `google-gemini-3.1-flash-image`, `google-gemini-3.1-flash-lite-image`, `google-gemini-3-pro-image`), Black Forest Labs (`bfl-flux-2-pro`, `bfl-flux-2-flex`) and Stability AI (`stability-core`, `stability-ultra`). `VinetasClient` registers one `CloudImageEngine` per vendor by default; they route through `EngineRouter` like any other engine, are never Pro-gated, and need nothing downloaded.
+Nine commercial models run side by side with the on-device engines, each behind the user's own API key: OpenAI (`openai-gpt-image-2.6-flare`, `openai-gpt-image-2.6-sunburst`, `openai-gpt-image-2.5-flare`, `openai-gpt-image-2.5-sunburst`) and Google (`google-nano-banana-3`, `google-nano-banana-2.1`, `google-gemini-3.1-flash-image`, `google-gemini-3.1-flash-lite-image`, `google-gemini-3-pro-image`). `VinetasClient` registers one `CloudImageEngine` per vendor by default; they route through `EngineRouter` like any other engine, are never Pro-gated, and need nothing downloaded.
 
-Keys resolve from the environment first (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `BFL_API_KEY`, `STABILITY_API_KEY`), then from the keychain item the Vinetas app writes (a shared keychain access group; the CLI itself does not hold that group yet, so from the command line use the environment variable). There is no `--api-key` flag, and no key is ever written to disk in plaintext or printed. Cloud failures map to documented exit codes (78 no key, 65 moderated, 69 vendor error). See [docs/CLI_REFERENCE.md § Models and `--model`](docs/CLI_REFERENCE.md#models-and---model) and [docs/REQUIREMENTS-CLOUD-ENGINES.md](docs/REQUIREMENTS-CLOUD-ENGINES.md).
+Keys resolve from the environment first (`OPENAI_API_KEY`, `GEMINI_API_KEY`), then from the keychain item the Vinetas app writes (a shared keychain access group; the CLI itself does not hold that group yet, so from the command line use the environment variable). There is no `--api-key` flag, and no key is ever written to disk in plaintext or printed. Cloud failures map to documented exit codes (78 no key, 65 moderated, 69 vendor error). See [docs/CLI_REFERENCE.md § Models and `--model`](docs/CLI_REFERENCE.md#models-and---model) and [docs/REQUIREMENTS-CLOUD-ENGINES.md](docs/REQUIREMENTS-CLOUD-ENGINES.md).
 
 ## Telemetry
 

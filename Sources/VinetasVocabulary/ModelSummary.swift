@@ -252,11 +252,6 @@ public struct ModelSummary: Hashable, Sendable, Identifiable, Codable {
   /// The ratios plus the 4:1 strip, for the Google models that document 4:1.
   private static let withStrip: [AspectRatio] = widescreenRatios + [.strip]
 
-  /// Ratios Stability's presets accept; the 4:1 strip is unavailable.
-  private static let noStrip: [AspectRatio] = [
-    .square, .wide, .ultrawide, .portrait, .panel,
-  ]
-
   /// GPT Image 2.6 Flare (cloud, OpenAI).
   public static let openaiGPTImage26Flare = ModelSummary(
     id: "openai-gpt-image-2.6-flare",
@@ -446,91 +441,7 @@ public struct ModelSummary: Hashable, Sendable, Identifiable, Codable {
     maxReferenceImages: 6
   )
 
-  /// FLUX.2 [pro] (cloud, Black Forest Labs).
-  public static let bflFluxPro = ModelSummary(
-    id: "bfl-flux-2-pro",
-    displayName: "FLUX.2 [pro]",
-    engineID: "cloud-bfl",
-    cliName: "bfl-flux-2-pro",
-    minimumMemoryGB: 0,
-    approximateDownloadSize: "Cloud",
-    defaultSteps: 1,
-    defaultGuidance: 1.0,
-    supportedAspectRatios: AspectRatio.allCases,
-    supportsSteps: false,
-    supportsGuidance: false,
-    supportsSeed: true,
-    supportsNegativePrompt: false,
-    engineName: "BFL",
-    subtitle: "Black Forest Labs · ~$0.03/MP",
-    isCloud: true,
-    maxReferenceImages: 0
-  )
-
-  /// FLUX.2 [flex] (cloud, Black Forest Labs).
-  public static let bflFluxFlex = ModelSummary(
-    id: "bfl-flux-2-flex",
-    displayName: "FLUX.2 [flex]",
-    engineID: "cloud-bfl",
-    cliName: "bfl-flux-2-flex",
-    minimumMemoryGB: 0,
-    approximateDownloadSize: "Cloud",
-    defaultSteps: 28,
-    defaultGuidance: 3.5,
-    supportedAspectRatios: AspectRatio.allCases,
-    supportsSteps: true,
-    supportsGuidance: true,
-    supportsSeed: true,
-    supportsNegativePrompt: false,
-    engineName: "BFL",
-    subtitle: "Black Forest Labs · ~$0.06/MP",
-    isCloud: true,
-    maxReferenceImages: 0
-  )
-
-  /// Stable Image Core (cloud, Stability AI).
-  public static let stabilityCore = ModelSummary(
-    id: "stability-core",
-    displayName: "Stable Image Core",
-    engineID: "cloud-stability",
-    cliName: "stability-core",
-    minimumMemoryGB: 0,
-    approximateDownloadSize: "Cloud",
-    defaultSteps: 1,
-    defaultGuidance: 1.0,
-    supportedAspectRatios: noStrip,
-    supportsSteps: false,
-    supportsGuidance: false,
-    supportsSeed: true,
-    supportsNegativePrompt: true,
-    engineName: "Stability",
-    subtitle: "Stability AI · 3 credits/image",
-    isCloud: true,
-    maxReferenceImages: 0
-  )
-
-  /// Stable Image Ultra (cloud, Stability AI).
-  public static let stabilityUltra = ModelSummary(
-    id: "stability-ultra",
-    displayName: "Stable Image Ultra",
-    engineID: "cloud-stability",
-    cliName: "stability-ultra",
-    minimumMemoryGB: 0,
-    approximateDownloadSize: "Cloud",
-    defaultSteps: 1,
-    defaultGuidance: 1.0,
-    supportedAspectRatios: noStrip,
-    supportsSteps: false,
-    supportsGuidance: false,
-    supportsSeed: true,
-    supportsNegativePrompt: true,
-    engineName: "Stability",
-    subtitle: "Stability AI · 8 credits/image",
-    isCloud: true,
-    maxReferenceImages: 0
-  )
-
-  /// The thirteen cloud models, in the order of the core's cloud catalog.
+  /// The nine cloud models, in the order of the core's cloud catalog.
   ///
   /// Hand-maintained: this module links no networking, so it cannot read the
   /// core's cloud catalog. `SwiftVinetasTests` asserts the list equals the
@@ -545,10 +456,6 @@ public struct ModelSummary: Hashable, Sendable, Identifiable, Codable {
     googleGemini31FlashImage,
     googleGemini31FlashLiteImage,
     googleGemini3ProImage,
-    bflFluxPro,
-    bflFluxFlex,
-    stabilityCore,
-    stabilityUltra,
   ]
 
   /// Every on-device and cloud model: ``all`` followed by ``cloud``.
