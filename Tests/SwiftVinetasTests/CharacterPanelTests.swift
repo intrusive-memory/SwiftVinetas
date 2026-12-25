@@ -142,21 +142,4 @@ struct CharacterPanelTests {
     #expect(prepared.references.map(\.source) == [.file(path: "mine.png")])
   }
 
-  @Test("a cloud model that takes no references gets the description only")
-  func cloudWithoutReferenceSupport() async throws {
-    let fixture = try Fixture(withLoRA: false)
-    defer { fixture.cleanUp() }
-    let engine = CloudImageEngine(provider: .blackForestLabs, keyStore: InMemoryAPIKeyStore())
-    let client = VinetasClient(router: EngineRouter(engines: [engine]))
-
-    let prepared = try await client.prepare(
-      PanelRequest(
-        prompt: "at the dock", model: CloudModelDescriptor.flux2Pro,
-        character: fixture.character),
-      characters: fixture.manager)
-
-    #expect(prepared.references.isEmpty)
-    #expect(prepared.promptSent.contains("Character: Mara Quill"))
-    #expect(!prepared.promptSent.contains("Reference images"))
-  }
 }

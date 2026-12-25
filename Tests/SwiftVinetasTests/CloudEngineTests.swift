@@ -119,7 +119,7 @@ struct CloudCatalogTests {
   func cloudModelIDsAreUniqueAndResolvable() {
     let ids = CloudModelDescriptor.all.map(\.id)
     #expect(Set(ids).count == ids.count)
-    #expect(ids.count == 13)
+    #expect(ids.count == 9)
     for model in CloudModelDescriptor.all {
       #expect(CloudModelDescriptor.byID[model.id] == model)
       #expect(model.engineID.hasPrefix("cloud-"))
@@ -164,15 +164,13 @@ struct CloudCatalogTests {
     #expect(CloudProvider.openAI.environmentVariable == "OPENAI_API_KEY")
     #expect(CloudProvider.google.environmentVariable == "GEMINI_API_KEY")
     #expect(CloudProvider.google.environmentVariableAliases == ["GOOGLE_API_KEY"])
-    #expect(CloudProvider.blackForestLabs.environmentVariable == "BFL_API_KEY")
-    #expect(CloudProvider.stabilityAI.environmentVariable == "STABILITY_API_KEY")
   }
 
   @Test("the license names the vendor's terms")
   func licenseIsVendorTerms() {
-    if case .custom(let name, let url) = CloudModelDescriptor.flux2Pro.license {
-      #expect(name.contains("Black Forest Labs"))
-      #expect(url == CloudProvider.blackForestLabs.termsURL)
+    if case .custom(let name, let url) = CloudModelDescriptor.nanoBanana3.license {
+      #expect(name.contains("Google"))
+      #expect(url == CloudProvider.google.termsURL)
     } else {
       Issue.record("cloud license should be .custom")
     }
@@ -199,15 +197,6 @@ struct CloudDimensionTests {
     let unchanged = CloudDimensions.fit(
       width: 1024, height: 1024, maxEdge: 1440, minEdge: 256, multiple: 32)
     #expect(unchanged.width == 1024 && unchanged.height == 1024)
-  }
-
-  @Test("Stability picks the nearest aspect preset")
-  func stabilityPicksNearestPreset() {
-    #expect(StabilityImageClient.aspectRatio(width: 1344, height: 768) == "16:9")
-    #expect(StabilityImageClient.aspectRatio(width: 1024, height: 1024) == "1:1")
-    #expect(StabilityImageClient.aspectRatio(width: 768, height: 1344) == "9:16")
-    #expect(StabilityImageClient.aspectRatio(width: 1536, height: 640) == "21:9")
-    #expect(StabilityImageClient.aspectRatio(width: 1216, height: 832) == "3:2")
   }
 
   @Test("OpenAI size honours the vendor rules")
@@ -252,7 +241,6 @@ struct CloudKeyStoreTests {
     let store = EnvironmentAPIKeyStore(environment: [
       "OPENAI_API_KEY": "  sk-env  ",
       "GOOGLE_API_KEY": "AIza-alias",
-      "BFL_API_KEY": "   ",
     ])
     #expect(store.apiKey(for: .openAI) == "sk-env")
     #expect(store.keySource(for: .openAI) == "environment (OPENAI_API_KEY)")
@@ -260,8 +248,9 @@ struct CloudKeyStoreTests {
     #expect(store.apiKey(for: .google) == "AIza-alias")
     #expect(store.resolvedVariable(for: .google) == "GOOGLE_API_KEY")
     // Whitespace-only is "not set".
-    #expect(store.apiKey(for: .blackForestLabs) == nil)
-    #expect(store.apiKey(for: .stabilityAI) == nil)
+    let blank = EnvironmentAPIKeyStore(environment: ["OPENAI_API_KEY": "   "])
+    #expect(blank.apiKey(for: .openAI) == nil)
+    #expect(blank.apiKey(for: .google) == nil)
 
     #expect(throws: CloudKeyStoreError.readOnly("environment")) {
       try store.setAPIKey("x", for: .openAI)
@@ -283,22 +272,22 @@ struct CloudKeyStoreTests {
   @Test("chain resolves first-wins, writes to the first writable store, removes everywhere")
   func chainResolution() throws {
     let env = EnvironmentAPIKeyStore(environment: ["OPENAI_API_KEY": "from-env"])
-    let memory = InMemoryAPIKeyStore(keys: [.openAI: "from-memory", .stabilityAI: "stab"])
+    let memory = InMemoryAPIKeyStore(keys: [.openAI: "from-memory", .google: "goog"])
     let chain = ChainedAPIKeyStore([env, memory])
 
     #expect(chain.apiKey(for: .openAI) == "from-env")
     #expect(chain.keySource(for: .openAI) == "environment (OPENAI_API_KEY)")
-    #expect(chain.apiKey(for: .stabilityAI) == "stab")
-    #expect(chain.keySource(for: .stabilityAI) == "memory")
-    #expect(chain.apiKey(for: .google) == nil)
-    #expect(chain.keySource(for: .google) == nil)
+    #expect(chain.apiKey(for: .google) == "goog")
+    #expect(chain.keySource(for: .google) == "memory")
 
     // Writes skip the read-only environment and land in memory.
-    try chain.setAPIKey("new-bfl", for: .blackForestLabs)
-    #expect(memory.apiKey(for: .blackForestLabs) == "new-bfl")
+    try chain.setAPIKey("new-google", for: .google)
+    #expect(memory.apiKey(for: .google) == "new-google")
 
-    try chain.removeAPIKey(for: .stabilityAI)
-    #expect(memory.apiKey(for: .stabilityAI) == nil)
+    try chain.removeAPIKey(for: .google)
+    #expect(memory.apiKey(for: .google) == nil)
+    #expect(chain.apiKey(for: .google) == nil)
+    #expect(chain.keySource(for: .google) == nil)
 
     // A chain with no writable member refuses writes.
     let readOnly = ChainedAPIKeyStore([env])
@@ -367,16 +356,16 @@ struct EngineRouterRegistrationTests {
 
   @Test("register replaces an engine with the same id in place")
   func registerReplaces() async throws {
-    let first = CloudImageEngine(provider: .blackForestLabs, keyStore: InMemoryAPIKeyStore())
+    let first = CloudImageEngine(provider: .google, keyStore: InMemoryAPIKeyStore())
     let second = CloudImageEngine(
-      provider: .blackForestLabs, keyStore: InMemoryAPIKeyStore(keys: [.blackForestLabs: "k"]))
+      provider: .google, keyStore: InMemoryAPIKeyStore(keys: [.google: "k"]))
     let router = EngineRouter(engines: [first, MockEngine(engineID: "flux2")])
 
     await router.register(second)
-    #expect(await router.registeredEngineIDs == ["cloud-bfl", "flux2"])
-    let resolved = try await router.engine(for: CloudModelDescriptor.flux2Pro)
+    #expect(await router.registeredEngineIDs == ["cloud-google", "flux2"])
+    let resolved = try await router.engine(for: CloudModelDescriptor.nanoBanana3)
     #expect(resolved as? CloudImageEngine === second)
-    #expect(await resolved.isAvailable(CloudModelDescriptor.flux2Pro))
+    #expect(await resolved.isAvailable(CloudModelDescriptor.nanoBanana3))
   }
 }
 
@@ -399,15 +388,15 @@ struct CloudDefaultRegistrationTests {
       #expect(models.contains { $0.id == cloud.id })
     }
 
-    let engine = try await client.router.engine(for: CloudModelDescriptor.flux2Pro)
-    #expect(engine.engineID == "cloud-bfl")
+    let engine = try await client.router.engine(for: CloudModelDescriptor.nanoBanana3)
+    #expect(engine.engineID == "cloud-google")
     #expect(engine is CloudImageEngine)
   }
 
   @Test("validateMemory is .ok for a cloud model without special-casing")
   func validateMemoryIsOK() async throws {
     let client = VinetasClient()
-    if case .ok = try await client.validateMemory(for: CloudModelDescriptor.stableImageCore) {
+    if case .ok = try await client.validateMemory(for: CloudModelDescriptor.nanoBanana3) {
     } else {
       Issue.record("cloud models must never be memory-gated")
     }
@@ -446,13 +435,13 @@ struct CloudImageEngineTests {
     let engine = CloudImageEngine(
       provider: .openAI, keyStore: InMemoryAPIKeyStore(keys: [.openAI: "k"]))
     await #expect(throws: CloudEngineError.self) {
-      try await engine.loadModel(CloudModelDescriptor.flux2Pro, progress: { _ in })
+      try await engine.loadModel(CloudModelDescriptor.nanoBanana3, progress: { _ in })
     }
     await #expect(throws: CloudEngineError.self) {
       try await engine.loadModel(Flux2ModelDescriptor.klein4B, progress: { _ in })
     }
     #expect(await engine.isAvailable(CloudModelDescriptor.gptImage25Flare))
-    #expect(await !engine.isAvailable(CloudModelDescriptor.flux2Pro))
+    #expect(await !engine.isAvailable(CloudModelDescriptor.nanoBanana3))
     #expect(await engine.availability(CloudModelDescriptor.gptImage25Flare) == .available)
     if case .ok = engine.validateMemory(for: CloudModelDescriptor.gptImage25Flare) {
     } else {
@@ -472,50 +461,26 @@ struct CloudImageEngineTests {
     #expect(await engine.diskSize(of: CloudModelDescriptor.nanoBanana21) == nil)
   }
 
-  @Test("capabilities: no LoRA; references per model; negative prompt per provider")
+  @Test("capabilities: no LoRA; references per model; no negative prompt")
   func capabilities() async {
     let openAI = CloudImageEngine(provider: .openAI, keyStore: InMemoryAPIKeyStore())
     let google = CloudImageEngine(provider: .google, keyStore: InMemoryAPIKeyStore())
-    let bfl = CloudImageEngine(provider: .blackForestLabs, keyStore: InMemoryAPIKeyStore())
-    let stability = CloudImageEngine(provider: .stabilityAI, keyStore: InMemoryAPIKeyStore())
     #expect(openAI.supports(.textToImage))
     #expect(!openAI.supports(.loraInference))
     #expect(!openAI.supports(.loraTraining))
     #expect(openAI.supports(.imageToImage(maxReferenceImages: 10)))
     #expect(!openAI.supports(.imageToImage(maxReferenceImages: 11)))
-    #expect(!bfl.supports(.imageToImage(maxReferenceImages: 1)))
-    #expect(!stability.supports(.imageToImage(maxReferenceImages: 1)))
     #expect(!openAI.supports(.negativePrompt))
-    #expect(stability.supports(.negativePrompt))
 
     #expect(openAI.maxReferenceImages(for: CloudModelDescriptor.gptImage25Flare) == 10)
     #expect(google.maxReferenceImages(for: CloudModelDescriptor.nanoBanana3) == 10)
     #expect(google.maxReferenceImages(for: CloudModelDescriptor.nanoBanana21) == 10)
     #expect(google.maxReferenceImages(for: CloudModelDescriptor.gemini3ProImage) == 6)
-    #expect(bfl.maxReferenceImages(for: CloudModelDescriptor.flux2Pro) == 0)
-    #expect(stability.maxReferenceImages(for: CloudModelDescriptor.stableImageCore) == 0)
     // A descriptor the engine does not serve has no references.
     #expect(openAI.maxReferenceImages(for: CloudModelDescriptor.nanoBanana21) == 0)
 
     await #expect(throws: CloudEngineError.unsupportedFeature("LoRA", provider: .openAI)) {
       try await openAI.loadLoRA(at: URL(fileURLWithPath: "/tmp/x.safetensors"), scale: 0.8)
-    }
-  }
-
-  @Test("image-to-image is refused before any network call where the model takes no references")
-  func imageToImageRefused() async throws {
-    let engine = CloudImageEngine(
-      provider: .stabilityAI, keyStore: InMemoryAPIKeyStore(keys: [.stabilityAI: "k"]),
-      client: StabilityImageClient(), session: StubURLProtocol.makeSession())
-    try await engine.loadModel(CloudModelDescriptor.stableImageCore, progress: { _ in })
-    let reference = try CloudHTTP.decodeImage(stubPNG, provider: .stabilityAI)
-    let request = GenerationRequest(
-      prompt: "p", steps: 1, guidanceScale: 1, width: 1024, height: 1024,
-      mode: .imageToImage(references: [reference]))
-    await #expect(
-      throws: CloudEngineError.unsupportedFeature("Image-to-image", provider: .stabilityAI)
-    ) {
-      _ = try await engine.generate(request: request, stepProgress: nil)
     }
   }
 
@@ -534,17 +499,17 @@ struct CloudImageEngineTests {
     }
   }
 
-  @Test("VinetasClient refuses references for a cloud model before loading it")
+  @Test("VinetasClient refuses too many references for a cloud model before loading it")
   func clientRefusesReferences() async throws {
     let engine = CloudImageEngine(
-      provider: .blackForestLabs, keyStore: InMemoryAPIKeyStore(keys: [.blackForestLabs: "k"]))
+      provider: .google, keyStore: InMemoryAPIKeyStore(keys: [.google: "k"]))
     let client = VinetasClient(router: EngineRouter(engines: [engine]))
     let reference = try ReferenceImage.load(data: stubPNG, source: .stdin)
     await #expect(throws: VinetasError.self) {
       _ = try await client.generate(
         PanelRequest(
-          prompt: "p", style: StyleConfig(), model: CloudModelDescriptor.flux2Pro,
-          references: [reference]))
+          prompt: "p", style: StyleConfig(), model: CloudModelDescriptor.nanoBanana3,
+          references: Array(repeating: reference, count: 11)))
     }
   }
 }
@@ -636,7 +601,7 @@ struct CloudVendorAdapterTests {
     do {
       _ = try await CloudHTTP.perform(
         URLRequest(url: URL(string: "https://stub.invalid/x")!),
-        session: StubURLProtocol.makeSession(), provider: .blackForestLabs)
+        session: StubURLProtocol.makeSession(), provider: .google)
       Issue.record("expected httpStatus")
     } catch let error as CloudEngineError {
       guard case .httpStatus(_, 403, let message) = error else {
@@ -646,10 +611,10 @@ struct CloudVendorAdapterTests {
       #expect(message?.contains("secret") == false)
       // The hint depends on the caller: the CLI reads the environment only.
       let cli = error.description(keySource: .environmentOnly)
-      #expect(cli.contains("BFL_API_KEY"))
+      #expect(cli.contains("GEMINI_API_KEY"))
       #expect(!cli.contains("Settings"))
       let app = try #require(error.errorDescription)
-      #expect(app.contains("BFL_API_KEY"))
+      #expect(app.contains("GEMINI_API_KEY"))
       #expect(app.contains("Settings → Cloud Engines"))
     }
   }
@@ -743,128 +708,19 @@ struct CloudVendorAdapterTests {
       CloudHTTP.retryAfter(httpResponse(nil, status: 429, headers: ["Retry-After": "x"])) == nil)
   }
 
-  @Test("BFL submits, polls, and downloads the sample")
-  func bflSubmitsPollsAndDownloadsSample() async throws {
-    defer { StubURLProtocol.reset() }
-    nonisolated(unsafe) var polls = 0
-    StubURLProtocol.handler = { request in
-      let path = request.url!.path
-      if request.httpMethod == "POST" {
-        #expect(request.value(forHTTPHeaderField: "x-key") == "secret-key")
-        let json: [String: Any] = [
-          "id": "job-1", "polling_url": "https://api.bfl.ai/v1/get_result?id=job-1",
-        ]
-        return (httpResponse(request.url), try JSONSerialization.data(withJSONObject: json))
-      }
-      if path.hasSuffix("get_result") {
-        polls += 1
-        let json: [String: Any] =
-          polls < 2
-          ? ["status": "Pending"]
-          : ["status": "Ready", "result": ["sample": "https://delivery.bfl.ai/sample.png"]]
-        return (httpResponse(request.url), try JSONSerialization.data(withJSONObject: json))
-      }
-      return (httpResponse(request.url), stubPNG)
-    }
-
-    var client = BFLImageClient()
-    client.pollInterval = 0.01
-    let engine = engine(.blackForestLabs, client: client)
-    try await engine.loadModel(CloudModelDescriptor.flux2Flex, progress: { _ in })
-    let result = try await engine.generate(
-      request: makeRequest(width: 3840, height: 2160, seed: 99), stepProgress: nil)
-
-    #expect(result.image.width == 64)
-    #expect(result.seed == 99)
-    #expect(polls == 2)
-
-    let submit = try #require(StubURLProtocol.requests.first)
-    #expect(submit.url?.absoluteString == "https://api.bfl.ai/v1/flux-2-flex")
-    let body = submit.jsonBody
-    #expect(body["width"] as? Int == 1440)
-    #expect(body["height"] as? Int == 800)
-    #expect(body["seed"] as? Int == 99)
-    #expect(body["steps"] as? Int == 28)
-    #expect((body["guidance"] as? Double).map { abs($0 - 3.5) < 0.01 } == true)
-  }
-
-  @Test("BFL pro omits steps/guidance and surfaces moderation")
-  func bflProModelOmitsStepsAndSurfacesModeration() async throws {
-    defer { StubURLProtocol.reset() }
-    StubURLProtocol.handler = { request in
-      if request.httpMethod == "POST" {
-        let body = request.jsonBody
-        #expect(body["steps"] == nil && body["guidance"] == nil)
-        let json: [String: Any] = [
-          "id": "job-2", "polling_url": "https://api.bfl.ai/v1/get_result?id=job-2",
-        ]
-        return (httpResponse(request.url), try JSONSerialization.data(withJSONObject: json))
-      }
-      return (
-        httpResponse(request.url),
-        try JSONSerialization.data(withJSONObject: ["status": "Content Moderated"])
-      )
-    }
-    var client = BFLImageClient()
-    client.pollInterval = 0.01
-    let engine = engine(.blackForestLabs, client: client)
-    try await engine.loadModel(CloudModelDescriptor.flux2Pro, progress: { _ in })
-    await #expect(throws: CloudEngineError.moderated(provider: .blackForestLabs)) {
-      _ = try await engine.generate(request: makeRequest(), stepProgress: nil)
-    }
-  }
-
-  @Test("Stability sends multipart and reads the seed header")
-  func stabilitySendsMultipartAndReadsSeedHeader() async throws {
-    defer { StubURLProtocol.reset() }
-    StubURLProtocol.handler = { request in
-      (httpResponse(request.url, headers: ["seed": "123456", "finish-reason": "SUCCESS"]), stubPNG)
-    }
-
-    let engine = engine(.stabilityAI, client: StabilityImageClient())
-    try await engine.loadModel(CloudModelDescriptor.stableImageCore, progress: { _ in })
-    let result = try await engine.generate(
-      request: makeRequest(width: 1344, height: 768, seed: 5, negative: "blurry"), stepProgress: nil
-    )
-
-    #expect(result.image.width == 64)
-    #expect(result.seed == 123_456)
-
-    let request = try #require(StubURLProtocol.requests.first)
-    #expect(
-      request.url?.absoluteString == "https://api.stability.ai/v2beta/stable-image/generate/core")
-    #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer secret-key")
-    #expect(request.value(forHTTPHeaderField: "Accept") == "image/*")
-    #expect(
-      request.value(forHTTPHeaderField: "Content-Type")?.hasPrefix("multipart/form-data; boundary=")
-        == true)
-    let body = String(decoding: request.bodyData, as: UTF8.self)
-    #expect(body.contains("name=\"aspect_ratio\"\r\n\r\n16:9"))
-    #expect(body.contains("name=\"negative_prompt\"\r\n\r\nblurry"))
-    #expect(body.contains("name=\"seed\"\r\n\r\n5"))
-    #expect(body.contains("name=\"output_format\"\r\n\r\npng"))
-  }
-
-  @Test("Stability content filter is moderation")
-  func stabilityContentFilterIsModeration() async throws {
-    defer { StubURLProtocol.reset() }
-    StubURLProtocol.handler = { request in
-      (httpResponse(request.url, headers: ["finish-reason": "CONTENT_FILTERED"]), stubPNG)
-    }
-    let engine = engine(.stabilityAI, client: StabilityImageClient())
-    try await engine.loadModel(CloudModelDescriptor.stableImageUltra, progress: { _ in })
-    await #expect(throws: CloudEngineError.moderated(provider: .stabilityAI)) {
-      _ = try await engine.generate(request: makeRequest(), stepProgress: nil)
-    }
-  }
-
   @Test("undecodable bytes are reported")
   func undecodableBytesAreReported() async throws {
     defer { StubURLProtocol.reset() }
-    StubURLProtocol.handler = { request in (httpResponse(request.url), Data("not an image".utf8)) }
-    let engine = engine(.stabilityAI, client: StabilityImageClient())
-    try await engine.loadModel(CloudModelDescriptor.stableImageCore, progress: { _ in })
-    await #expect(throws: CloudEngineError.imageDecodingFailed(provider: .stabilityAI)) {
+    StubURLProtocol.handler = { request in
+      let encoded = Data("not an image".utf8).base64EncodedString()
+      return (
+        httpResponse(request.url),
+        try JSONSerialization.data(withJSONObject: ["data": [["b64_json": encoded]]])
+      )
+    }
+    let engine = engine(.openAI, client: OpenAIImageClient())
+    try await engine.loadModel(CloudModelDescriptor.gptImage25Flare, progress: { _ in })
+    await #expect(throws: CloudEngineError.imageDecodingFailed(provider: .openAI)) {
       _ = try await engine.generate(request: makeRequest(), stepProgress: nil)
     }
   }

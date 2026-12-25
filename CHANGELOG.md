@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- **Breaking:** the Black Forest Labs and Stability AI cloud vendors: `CloudProvider.blackForestLabs` and `.stabilityAI`, their four models (`bfl-flux-2-pro`, `bfl-flux-2-flex`, `stability-core`, `stability-ultra`), their HTTP adapters and the `BFL_API_KEY` and `STABILITY_API_KEY` variables. Neither adapter had ever run against its live service, and the Vinetas app shipped them switched off. A storyboard that names one of these models now gets the unknown-model error. The code is in the history before this change.
+
 ## [0.29.0] - 2026-12-11
 
 ### Added

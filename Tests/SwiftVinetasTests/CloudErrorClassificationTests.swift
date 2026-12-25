@@ -8,8 +8,7 @@ import Testing
 // response becomes `modelUnavailable`, a rejected key becomes `keyRejected`,
 // and everything else stays `httpStatus`. Response bodies are the ones
 // recorded from the live OpenAI and Google APIs on 2026-11-26 (no keys in
-// them). BFL and Stability bodies are assumed (no keys yet; § 10.2), so those
-// tests pin the status mapping, not the body.
+// them).
 
 // MARK: - URLProtocol stub
 
@@ -108,13 +107,6 @@ private enum Body {
   static let googlePermissionDenied = #"""
     {"error": {"code": 403, "message": "The caller does not have permission",
     "status": "PERMISSION_DENIED"}}
-    """#
-  static let bflNotFound = #"{"detail": "Not Found"}"#
-  static let stabilityNotFound = #"""
-    {"id": "0", "name": "not_found", "errors": ["The requested model was not found."]}
-    """#
-  static let stabilityModerated = #"""
-    {"id": "0", "name": "content_moderation", "errors": ["Your request was flagged."]}
     """#
 }
 
@@ -279,64 +271,6 @@ struct CloudErrorClassificationTests {
     #expect(error == .keyRejected(provider: .google, reason: .notPermitted))
   }
 
-  // Black Forest Labs
-
-  @Test("BFL 404 on the model path is modelUnavailable")
-  func bflNotFound() async throws {
-    let model = CloudModelDescriptor.flux2Pro
-    let error = try await failure(
-      .blackForestLabs, client: BFLImageClient(), model: model, status: 404,
-      body: Body.bflNotFound)
-    guard case .modelUnavailable(.blackForestLabs, model.id, _) = error else {
-      Issue.record("unexpected \(error)")
-      return
-    }
-  }
-
-  @Test("BFL 401 is keyRejected(.invalid) and 403 is keyRejected(.notPermitted)")
-  func bflKeyRejected() async throws {
-    let unauthorized = try await failure(
-      .blackForestLabs, client: BFLImageClient(), model: .flux2Pro, status: 401,
-      body: #"{"detail": "Not authenticated"}"#)
-    #expect(unauthorized == .keyRejected(provider: .blackForestLabs, reason: .invalid))
-    let forbidden = try await failure(
-      .blackForestLabs, client: BFLImageClient(), model: .flux2Pro, status: 403,
-      body: #"{"detail": "Forbidden"}"#)
-    #expect(forbidden == .keyRejected(provider: .blackForestLabs, reason: .notPermitted))
-  }
-
-  // Stability AI
-
-  @Test("Stability 404 on the model path is modelUnavailable")
-  func stabilityNotFound() async throws {
-    let model = CloudModelDescriptor.stableImageCore
-    let error = try await failure(
-      .stabilityAI, client: StabilityImageClient(), model: model, status: 404,
-      body: Body.stabilityNotFound)
-    guard case .modelUnavailable(.stabilityAI, model.id, _) = error else {
-      Issue.record("unexpected \(error)")
-      return
-    }
-  }
-
-  @Test("Stability 401 is keyRejected(.invalid)")
-  func stabilityUnauthorized() async throws {
-    let error = try await failure(
-      .stabilityAI, client: StabilityImageClient(), model: .stableImageCore, status: 401,
-      body: #"{"id": "0", "name": "unauthorized", "errors": ["authentication failed"]}"#)
-    #expect(error == .keyRejected(provider: .stabilityAI, reason: .invalid))
-  }
-
-  @Test("Stability 403 (moderation) stays httpStatus")
-  func stabilityForbiddenUnchanged() async throws {
-    let error = try await failure(
-      .stabilityAI, client: StabilityImageClient(), model: .stableImageCore, status: 403,
-      body: Body.stabilityModerated)
-    #expect(
-      error
-        == .httpStatus(provider: .stabilityAI, status: 403, message: "Your request was flagged."))
-  }
-
   // Retry and scope
 
   @Test("a classified error is not retried: one request only")
@@ -371,16 +305,16 @@ struct CloudErrorClassificationTests {
     ErrorStubURLProtocol.handler = { request in
       (
         HTTPURLResponse(url: request.url!, statusCode: 404, httpVersion: nil, headerFields: nil)!,
-        Data(Body.bflNotFound.utf8)
+        Data(#"{"detail": "Not Found"}"#.utf8)
       )
     }
     await #expect(
       throws: CloudEngineError.httpStatus(
-        provider: .blackForestLabs, status: 404, message: "Not Found")
+        provider: .google, status: 404, message: "Not Found")
     ) {
       _ = try await CloudHTTP.perform(
         URLRequest(url: URL(string: "https://stub.invalid/sample.png")!),
-        session: ErrorStubURLProtocol.makeSession(), provider: .blackForestLabs)
+        session: ErrorStubURLProtocol.makeSession(), provider: .google)
     }
   }
 

@@ -8,7 +8,7 @@ import SwiftVinetas
 ///
 /// The on-device models keep their short names (`klein4b`, `pixart-sigma`,
 /// via the legacy ``VinetasModel`` enum); cloud models are addressed by their
-/// full catalog id (`openai-gpt-image-2.5-flare`, `bfl-flux-2-pro`, …) and
+/// full catalog id (`openai-gpt-image-2.5-flare`, `google-nano-banana-3`, …) and
 /// resolve to a ``CloudModelDescriptor``. Every command that takes `--model`
 /// goes through ``resolve(_:)`` so the accepted vocabulary — and the
 /// "unknown model" message — is the same everywhere.

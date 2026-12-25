@@ -28,7 +28,7 @@ public struct Storyboard: AsyncParsableCommand {
     name: .long,
     help: ArgumentHelp(
       "Fleet default model for shots that declare none: klein4b (default), pixart-sigma, "
-        + "or a cloud model id such as bfl-flux-2-pro (see `vinetas list`).")
+        + "or a cloud model id such as google-nano-banana-3 (see `vinetas list`).")
   )
   public var model: String = "klein4b"
 

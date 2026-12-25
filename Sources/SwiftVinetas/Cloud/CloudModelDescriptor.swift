@@ -97,10 +97,6 @@ public struct CloudModelDescriptor: ModelDescriptor, Hashable {
 
   // MARK: - Catalog
 
-  /// Every aspect ratio Vinetas offers; cloud vendors that take explicit
-  /// dimensions can honour all of them.
-  private static let allRatios: [AspectRatio] = AspectRatio.allCases
-
   /// Ratios OpenAI (1:3 … 3:1) and the Google models without 4:1 accept; the 4:1 strip is out.
   private static let widescreenRatios: [AspectRatio] = [
     .square, .wide, .ultrawide, .portrait, .panel,
@@ -316,72 +312,6 @@ public struct CloudModelDescriptor: ModelDescriptor, Hashable {
     supportsNegativePrompt: false,
     pricingHint: "~$0.13–0.24/image",
     maxReferenceImages: 6
-  )
-
-  /// Black Forest Labs `flux-2-pro`. Explicit dimensions and seed; the
-  /// schedule is fixed server-side.
-  public static let flux2Pro = CloudModelDescriptor(
-    id: "bfl-flux-2-pro",
-    displayName: "FLUX.2 [pro]",
-    provider: .blackForestLabs,
-    vendorModelID: "flux-2-pro",
-    defaultSteps: 1,
-    defaultGuidance: 1.0,
-    supportedAspectRatios: allRatios,
-    supportsSteps: false,
-    supportsGuidance: false,
-    supportsSeed: true,
-    supportsNegativePrompt: false,
-    pricingHint: "~$0.03/MP"
-  )
-
-  /// Black Forest Labs `flux-2-flex`. Exposes steps and guidance.
-  public static let flux2Flex = CloudModelDescriptor(
-    id: "bfl-flux-2-flex",
-    displayName: "FLUX.2 [flex]",
-    provider: .blackForestLabs,
-    vendorModelID: "flux-2-flex",
-    defaultSteps: 28,
-    defaultGuidance: 3.5,
-    supportedAspectRatios: allRatios,
-    supportsSteps: true,
-    supportsGuidance: true,
-    supportsSeed: true,
-    supportsNegativePrompt: false,
-    pricingHint: "~$0.06/MP"
-  )
-
-  /// Stability AI Stable Image Core. Aspect-ratio presets only, so the 4:1
-  /// strip is unavailable.
-  public static let stableImageCore = CloudModelDescriptor(
-    id: "stability-core",
-    displayName: "Stable Image Core",
-    provider: .stabilityAI,
-    vendorModelID: "core",
-    defaultSteps: 1,
-    defaultGuidance: 1.0,
-    supportedAspectRatios: [.square, .wide, .ultrawide, .portrait, .panel],
-    supportsSteps: false,
-    supportsGuidance: false,
-    supportsSeed: true,
-    supportsNegativePrompt: true,
-    pricingHint: "3 credits/image"
-  )
-
-  /// Stability AI Stable Image Ultra.
-  public static let stableImageUltra = CloudModelDescriptor(
-    id: "stability-ultra",
-    displayName: "Stable Image Ultra",
-    provider: .stabilityAI,
-    vendorModelID: "ultra",
-    defaultSteps: 1,
-    defaultGuidance: 1.0,
-    supportedAspectRatios: [.square, .wide, .ultrawide, .portrait, .panel],
-    supportsSteps: false,
-    supportsGuidance: false,
-    supportsSeed: true,
-    supportsNegativePrompt: true,
-    pricingHint: "8 credits/image"
   )
 
   /// Every cloud model across every provider, in provider → model order.

@@ -19,12 +19,6 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
   /// Google Gemini API image models (Nano Banana family).
   case google = "google"
 
-  /// Black Forest Labs' hosted FLUX API (`flux-2-pro`, `flux-2-flex`).
-  case blackForestLabs = "bfl"
-
-  /// Stability AI's Stable Image API (`core`, `ultra`).
-  case stabilityAI = "stability"
-
   public var id: String { rawValue }
 
   /// The engine identifier models of this provider route through. Prefixed
@@ -37,8 +31,6 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
     switch self {
     case .openAI: return "OpenAI"
     case .google: return "Google"
-    case .blackForestLabs: return "Black Forest Labs"
-    case .stabilityAI: return "Stability AI"
     }
   }
 
@@ -47,8 +39,6 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
     switch self {
     case .openAI: return "OpenAI"
     case .google: return "Gemini"
-    case .blackForestLabs: return "BFL"
-    case .stabilityAI: return "Stability"
     }
   }
 
@@ -57,8 +47,6 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
     switch self {
     case .openAI: return URL(string: "https://platform.openai.com/api-keys")!
     case .google: return URL(string: "https://aistudio.google.com/apikey")!
-    case .blackForestLabs: return URL(string: "https://dashboard.bfl.ai")!
-    case .stabilityAI: return URL(string: "https://platform.stability.ai/account/keys")!
     }
   }
 
@@ -67,8 +55,6 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
     switch self {
     case .openAI: return URL(string: "https://openai.com/policies/terms-of-use")!
     case .google: return URL(string: "https://ai.google.dev/gemini-api/terms")!
-    case .blackForestLabs: return URL(string: "https://bfl.ai/legal/terms-of-service")!
-    case .stabilityAI: return URL(string: "https://stability.ai/terms-of-use")!
     }
   }
 
@@ -77,8 +63,6 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
     switch self {
     case .openAI: return "sk-…"
     case .google: return "AIza…"
-    case .blackForestLabs: return "BFL API key"
-    case .stabilityAI: return "sk-…"
     }
   }
 
@@ -89,8 +73,6 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
     switch self {
     case .openAI: return "OPENAI_API_KEY"
     case .google: return "GEMINI_API_KEY"
-    case .blackForestLabs: return "BFL_API_KEY"
-    case .stabilityAI: return "STABILITY_API_KEY"
     }
   }
 
@@ -99,7 +81,7 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
   public var environmentVariableAliases: [String] {
     switch self {
     case .google: return ["GOOGLE_API_KEY"]
-    case .openAI, .blackForestLabs, .stabilityAI: return []
+    case .openAI: return []
     }
   }
 
@@ -112,8 +94,6 @@ public enum CloudProvider: String, CaseIterable, Sendable, Identifiable, Codable
       return [
         .nanoBanana3, .nanoBanana21, .gemini31FlashImage, .gemini31FlashLiteImage, .gemini3ProImage,
       ]
-    case .blackForestLabs: return [.flux2Pro, .flux2Flex]
-    case .stabilityAI: return [.stableImageCore, .stableImageUltra]
     }
   }
 

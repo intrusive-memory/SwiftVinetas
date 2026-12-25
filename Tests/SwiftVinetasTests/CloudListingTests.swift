@@ -208,60 +208,6 @@ struct CloudListingTests {
     #expect(error == .keyRejected(provider: .google, reason: .invalid))
   }
 
-  // MARK: BFL and Stability
-
-  @Test("BFL credits success means the key works and the vendor lists no models")
-  func bflCredits() async throws {
-    defer { ListingStubURLProtocol.reset() }
-    ListingStubURLProtocol.handler = { reply($0, #"{"credits":12.5}"#) }
-    let listing = try await BFLImageClient().listAvailableModels(
-      apiKey: Self.fakeKey, session: ListingStubURLProtocol.makeSession())
-    let request = try #require(ListingStubURLProtocol.requests.first)
-    #expect(ListingStubURLProtocol.requests.count == 1)
-    #expect(request.url?.absoluteString == "https://api.bfl.ai/v1/credits")
-    #expect(request.value(forHTTPHeaderField: "x-key") == Self.fakeKey)
-    #expect(listing.modelIDs == nil)
-    #expect(!listing.vendorListsModels)
-    #expect(listing != CloudVendorListing(modelIDs: []))
-  }
-
-  @Test("BFL credits with a rejected key is keyRejected")
-  func bflRejectedKey() async throws {
-    defer { ListingStubURLProtocol.reset() }
-    ListingStubURLProtocol.handler = { reply($0, 401, #"{"detail":"Not authenticated"}"#) }
-    let error = await #expect(throws: CloudEngineError.self) {
-      _ = try await BFLImageClient().listAvailableModels(
-        apiKey: Self.fakeKey, session: ListingStubURLProtocol.makeSession())
-    }
-    #expect(error == .keyRejected(provider: .blackForestLabs, reason: .invalid))
-  }
-
-  @Test("Stability balance success means the key works and the vendor lists no models")
-  func stabilityBalance() async throws {
-    defer { ListingStubURLProtocol.reset() }
-    ListingStubURLProtocol.handler = { reply($0, #"{"credits":25.0}"#) }
-    let listing = try await StabilityImageClient().listAvailableModels(
-      apiKey: Self.fakeKey, session: ListingStubURLProtocol.makeSession())
-    let request = try #require(ListingStubURLProtocol.requests.first)
-    #expect(ListingStubURLProtocol.requests.count == 1)
-    #expect(request.url?.absoluteString == "https://api.stability.ai/v1/user/balance")
-    #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer \(Self.fakeKey)")
-    #expect(listing.modelIDs == nil)
-  }
-
-  @Test("Stability balance with a rejected key is keyRejected")
-  func stabilityRejectedKey() async throws {
-    defer { ListingStubURLProtocol.reset() }
-    ListingStubURLProtocol.handler = {
-      reply($0, 401, #"{"id":"x","name":"unauthorized","errors":["Incorrect API key"]}"#)
-    }
-    let error = await #expect(throws: CloudEngineError.self) {
-      _ = try await StabilityImageClient().listAvailableModels(
-        apiKey: Self.fakeKey, session: ListingStubURLProtocol.makeSession())
-    }
-    #expect(error == .keyRejected(provider: .stabilityAI, reason: .invalid))
-  }
-
   // MARK: R-3 matching
 
   @Test("vendor aliases match exactly, only on the 2.5 OpenAI models")
