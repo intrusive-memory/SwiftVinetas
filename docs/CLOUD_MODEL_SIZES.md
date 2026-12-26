@@ -99,7 +99,3 @@ five Vinetas ratios.
 - **OpenAI:** the edits endpoint also accepted 11 references in AC-6.
 - The Google size table comes from the guide's tabs, not the model pages. Re-check it
   when a model is added.
-
-## Black Forest Labs, Stability AI
-
-Not offered in 1.2.0 and not checked here.

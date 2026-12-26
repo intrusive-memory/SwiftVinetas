@@ -101,8 +101,8 @@ struct CloudAvailabilitySnapshotTests {
 
   @Test("A key-verified-only listing maps to every known model of the provider")
   func keyVerifiedMapsToAll() {
-    let mapped = CloudAvailabilitySnapshot.mapping(of: .keyVerifiedOnly, provider: .stabilityAI)
-    #expect(mapped.modelIDs == Set(CloudProvider.stabilityAI.models.map(\.id)))
+    let mapped = CloudAvailabilitySnapshot.mapping(of: .keyVerifiedOnly, provider: .google)
+    #expect(mapped.modelIDs == Set(CloudProvider.google.models.map(\.id)))
     #expect(mapped.shutdownDates.isEmpty)
   }
 }
@@ -143,10 +143,10 @@ struct CloudAvailabilityStoreTests {
     let store = CloudAvailabilityStore(directory: dir)
     #expect(store.read(.openAI) == nil)
     try store.write(sample(.openAI))
+    #expect(store.read(.google) == nil)
     try store.write(sample(.google))
     #expect(store.read(.openAI) == sample(.openAI))
     #expect(store.read(.google) == sample(.google))
-    #expect(store.read(.blackForestLabs) == nil)
     #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("openai.json").path))
   }
 

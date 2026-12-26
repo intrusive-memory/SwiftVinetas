@@ -79,11 +79,11 @@ public struct Generate: AsyncParsableCommand {
     name: .long,
     help: ArgumentHelp(
       "Model: klein4b (default), pixart-sigma, or a cloud model id such as "
-        + "openai-gpt-image-2.5-flare or bfl-flux-2-pro.",
+        + "openai-gpt-image-2.5-flare or google-nano-banana-3.",
       discussion: """
         Cloud models run on the vendor's servers with your own API key and are
         never Pro-gated. Supply the key through the environment
-        (OPENAI_API_KEY, GEMINI_API_KEY, BFL_API_KEY, STABILITY_API_KEY). Keys
+        (OPENAI_API_KEY, GEMINI_API_KEY). Keys
         saved in the Vinetas app are not visible to this command-line tool.
         `vinetas list` shows every cloud model and whether a key resolves.
         There is deliberately no --api-key flag.
@@ -130,7 +130,7 @@ public struct Generate: AsyncParsableCommand {
       discussion: """
         The limit is per model: 3 for klein4b, 10 for the OpenAI models,
         Nano Banana 3 / 2.1 and Gemini 3.1 Flash Image, 6 for Gemini 3 Pro Image.
-        PixArt, BFL, and Stability models take none. `vinetas list --json`
+        PixArt takes none. `vinetas list --json`
         reports maxReferenceImages for every model.
         """
     )
@@ -497,11 +497,11 @@ public struct Batch: AsyncParsableCommand {
     name: .long,
     help: ArgumentHelp(
       "Model: klein4b (default), pixart-sigma, or a cloud model id such as "
-        + "openai-gpt-image-2.5-flare or bfl-flux-2-pro.",
+        + "openai-gpt-image-2.5-flare or google-nano-banana-3.",
       discussion: """
         Cloud models run on the vendor's servers with your own API key and are
         never Pro-gated. Supply the key through the environment
-        (OPENAI_API_KEY, GEMINI_API_KEY, BFL_API_KEY, STABILITY_API_KEY). Keys
+        (OPENAI_API_KEY, GEMINI_API_KEY). Keys
         saved in the Vinetas app are not visible to this command-line tool.
         `vinetas list` shows every cloud model and whether a key resolves.
         There is deliberately no --api-key flag.

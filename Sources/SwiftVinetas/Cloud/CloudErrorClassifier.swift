@@ -6,8 +6,8 @@ enum CloudRequestKind: Sendable, Equatable {
   /// Not sent with the user's key (e.g. a signed image download URL). Every
   /// failure stays ``CloudEngineError/httpStatus(provider:status:message:)``.
   case unclassified
-  /// Sent with the user's key, but not about a model (e.g. a BFL polling
-  /// request). Only key rejections are classified.
+  /// Sent with the user's key, but not about a model (e.g. a model
+  /// listing). Only key rejections are classified.
   case authenticated
   /// A generation request for the Vinetas model `modelID`. Key rejections and
   /// "model not found / not allowed" are both classified.
@@ -36,11 +36,6 @@ enum CloudErrorClassifier {
     switch provider {
     case .openAI: return openAI(status: status, error: error, modelID: modelID)
     case .google: return google(status: status, error: error, modelID: modelID)
-    case .blackForestLabs:
-      return bfl(status: status, message: CloudHTTP.errorMessage(from: body), modelID: modelID)
-    case .stabilityAI:
-      return stability(
-        status: status, message: CloudHTTP.errorMessage(from: body), modelID: modelID)
     }
   }
 
@@ -106,33 +101,6 @@ enum CloudErrorClassifier {
       return .modelUnavailable(provider: .google, modelID: modelID, reason: message)
     }
     return nil
-  }
-
-  /// Black Forest Labs: `404` on the model path → model unavailable; `401` →
-  /// key invalid; `403` → key not permitted.
-  private static func bfl(status: Int, message: String?, modelID: String?) -> CloudEngineError? {
-    switch status {
-    case 401: return .keyRejected(provider: .blackForestLabs, reason: .invalid)
-    case 403: return .keyRejected(provider: .blackForestLabs, reason: .notPermitted)
-    case 404:
-      guard let modelID else { return nil }
-      return .modelUnavailable(provider: .blackForestLabs, modelID: modelID, reason: message)
-    default: return nil
-    }
-  }
-
-  /// Stability AI: `404` on the model path → model unavailable; `401` → key
-  /// invalid. `403` is the vendor's moderation response and is left alone.
-  private static func stability(status: Int, message: String?, modelID: String?)
-    -> CloudEngineError?
-  {
-    switch status {
-    case 401: return .keyRejected(provider: .stabilityAI, reason: .invalid)
-    case 404:
-      guard let modelID else { return nil }
-      return .modelUnavailable(provider: .stabilityAI, modelID: modelID, reason: message)
-    default: return nil
-    }
   }
 
   // MARK: - Body parsing

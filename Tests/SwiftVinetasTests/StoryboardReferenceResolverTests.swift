@@ -250,24 +250,6 @@ struct StoryboardReferenceResolverTests {
     try (0..<count).map { _ in try ReferenceImage.load(data: tinyPNG(), source: .stdin) }
   }
 
-  @Test func testZeroLimitCloudModelThrowsReferencesUnsupported() async throws {
-    CountingStubURLProtocol.hits = 0
-    let client = stubbedClient(.blackForestLabs)
-    do {
-      _ = try await client.generate(
-        PanelRequest(
-          prompt: "a room", model: CloudModelDescriptor.flux2Pro,
-          references: try references(1)))
-      Issue.record("expected referencesUnsupported")
-    } catch let error as VinetasError {
-      guard case .referencesUnsupported = error else {
-        Issue.record("wrong error: \(error)")
-        return
-      }
-    }
-    #expect(CountingStubURLProtocol.hits == 0)
-  }
-
   @Test func testOverLimitCloudModelThrowsTooManyReferences() async throws {
     CountingStubURLProtocol.hits = 0
     let client = stubbedClient(.openAI)

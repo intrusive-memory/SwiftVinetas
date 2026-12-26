@@ -18,7 +18,7 @@ struct ModelSummaryTests {
     #expect(ModelSummary.all.map(\.id) == ["flux2-klein-4b", "pixart-sigma-xl"])
     #expect(ModelSummary.all.allSatisfy { !$0.isCloud })
     #expect(ModelSummary.allIncludingCloud == ModelSummary.all + ModelSummary.cloud)
-    #expect(ModelSummary.named(cli: "bfl-flux-2-pro")?.isCloud == true)
+    #expect(ModelSummary.named(cli: "google-nano-banana-3")?.isCloud == true)
   }
 
   @Test

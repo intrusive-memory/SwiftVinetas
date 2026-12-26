@@ -2,8 +2,8 @@ import Foundation
 
 /// What one vendor's listing call returned (requirements R-6, R-9, R-9a).
 ///
-/// `modelIDs` is `nil` when the vendor has no way to list models (BFL and
-/// Stability, R-9): the call only proved the key works. That is different from
+/// `modelIDs` is `nil` when the vendor has no way to list models
+/// (R-9): the call only proved the key works. That is different from
 /// an empty set, which means the vendor listed nothing. The IDs are *vendor*
 /// model IDs, to be matched against ``CloudModelDescriptor/matches(vendorID:)``.
 struct CloudVendorListing: Sendable, Equatable {

@@ -76,9 +76,9 @@ private final class ContainmentStubURLProtocol: URLProtocol, @unchecked Sendable
   static func reply(to request: URLRequest) -> (HTTPURLResponse, Data) {
     let host = request.url!.host ?? ""
     let isGET = request.httpMethod == "GET"
-    let isListing = isGET && host != "delivery.bfl.ai" && !request.url!.path.contains("get_result")
+    let isListing = isGET
 
-    if host != "delivery.bfl.ai", !isListing || mode != .success {
+    if !isListing || mode != .success {
       switch mode {
       case .keyRejected:
         return respond(
@@ -120,22 +120,6 @@ private final class ContainmentStubURLProtocol: URLProtocol, @unchecked Sendable
             ]
           ],
         ]))
-    case "api.bfl.ai":
-      if isGET && request.url!.path.hasSuffix("credits") {
-        return respond(request, json(["credits": 1.0]))
-      }
-      if isGET {
-        return respond(
-          request,
-          json(["status": "Ready", "result": ["sample": "https://delivery.bfl.ai/s.png"]]))
-      }
-      return respond(
-        request, json(["id": "j", "polling_url": "https://api.bfl.ai/v1/get_result?id=j"]))
-    case "api.stability.ai":
-      if isGET { return respond(request, json(["credits": 1.0])) }
-      return respond(request, headers: ["seed": "1", "finish-reason": "SUCCESS"], png)
-    case "delivery.bfl.ai":
-      return respond(request, png)
     default:
       return respond(request, 404, headers: [:], Data())
     }
@@ -181,15 +165,11 @@ struct CloudKeyContainmentTests {
   private static let hosts: [CloudProvider: String] = [
     .openAI: "api.openai.com",
     .google: "generativelanguage.googleapis.com",
-    .blackForestLabs: "api.bfl.ai",
-    .stabilityAI: "api.stability.ai",
   ]
 
   private static let authHeaders: [CloudProvider: String] = [
     .openAI: "authorization",
     .google: "x-goog-api-key",
-    .blackForestLabs: "x-key",
-    .stabilityAI: "authorization",
   ]
 
   private static let keys: [CloudProvider: String] = Dictionary(
@@ -212,10 +192,7 @@ struct CloudKeyContainmentTests {
     for provider in CloudProvider.allCases {
       await service.refresh(provider, force: true)
 
-      var bfl = BFLImageClient()
-      bfl.pollInterval = 0.01
-      let client: any CloudProviderClient =
-        provider == .blackForestLabs ? bfl : CloudImageEngine.defaultClient(for: provider)
+      let client = CloudImageEngine.defaultClient(for: provider)
       let engine = CloudImageEngine(
         provider: provider, keyStore: store, client: client,
         session: ContainmentStubURLProtocol.makeSession(),
@@ -257,10 +234,6 @@ struct CloudKeyContainmentTests {
       }
     }
     #expect(sawOwnAuth == Set(CloudProvider.allCases), "every vendor's auth header was exercised")
-    // The BFL sample download goes to another host and must carry no credential.
-    let delivery = requests.filter { $0.url.host == "delivery.bfl.ai" }
-    #expect(!delivery.isEmpty)
-    for request in delivery { #expect(request.headers["x-key"] == nil) }
   }
 
   @Test("Listing and generation for every vendor send each key only to its own host's auth header")
@@ -281,7 +254,7 @@ struct CloudKeyContainmentTests {
     }
     assertContained(allRequests)
 
-    // Every generation path is covered: all thirteen models, in each mode.
+    // Every generation path is covered: every model, in each mode.
     let generations = allRequests.filter { $0.headers.isEmpty == false && $0.body.isEmpty == false }
     #expect(generations.count >= CloudModelDescriptor.all.count)
     #expect(errors.count >= CloudModelDescriptor.all.count * 2)

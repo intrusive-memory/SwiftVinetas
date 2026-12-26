@@ -1,11 +1,11 @@
 ---
 type: doc
-updated: 2026-12-11
+updated: 2026-12-25
 ---
 
 # SwiftVinetas - AI Agent Instructions
 
-**Version**: 0.29.0
+**Version**: 0.30.0
 **Purpose**: Guide AI agents working on SwiftVinetas
 **Audience**: Claude Code, Gemini, and other AI development assistants
 
@@ -19,11 +19,11 @@ updated: 2026-12-11
 
 - **Library**: `SwiftVinetas` wraps `Flux2Core` (from flux-2-swift-mlx) via an engine abstraction layer
 - **Engine Layer**: `ImageGenerationEngine` protocol + `EngineRouter` dispatcher — supports multiple backends
-- **Engines**: `Flux2Engine` (wraps Flux2Core), `PixArtEngine` (wraps PixArtBackbone via SwiftTubería pipeline), and one `CloudImageEngine` per `CloudProvider` (OpenAI, Google, Black Forest Labs, Stability AI — the user's own API key, never Pro-gated; `Sources/SwiftVinetas/Cloud/`)
+- **Engines**: `Flux2Engine` (wraps Flux2Core), `PixArtEngine` (wraps PixArtBackbone via SwiftTubería pipeline), and one `CloudImageEngine` per `CloudProvider` (OpenAI, Google — the user's own API key, never Pro-gated; `Sources/SwiftVinetas/Cloud/`)
 - **Public API**: `VinetasClient` (instance-based, `.shared` singleton) — replaces deprecated static `Vinetas` enum
 - **CLI**: `vinetas` for testing and standalone use
-- **Models**: FLUX.2 Klein 4B (default, the only on-device FLUX model) and PixArt-Sigma XL, plus twelve cloud `CloudModelDescriptor`s addressed by id (`openai-gpt-image-2.5-flare`, `bfl-flux-2-pro`, …); extensible via `ModelDescriptor` protocol
-- **Cloud keys**: `ChainedAPIKeyStore.default` — environment (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `BFL_API_KEY`, `STABILITY_API_KEY`) then the shared keychain group. Never written to disk in plaintext, never printed; no `--api-key` flag. See [docs/REQUIREMENTS-CLOUD-ENGINES.md](docs/REQUIREMENTS-CLOUD-ENGINES.md)
+- **Models**: FLUX.2 Klein 4B (default, the only on-device FLUX model) and PixArt-Sigma XL, plus nine cloud `CloudModelDescriptor`s addressed by id (`openai-gpt-image-2.5-flare`, `google-nano-banana-3`, …); extensible via `ModelDescriptor` protocol
+- **Cloud keys**: `ChainedAPIKeyStore.default` — environment (`OPENAI_API_KEY`, `GEMINI_API_KEY`) then the shared keychain group. Never written to disk in plaintext, never printed; no `--api-key` flag. See [docs/REQUIREMENTS-CLOUD-ENGINES.md](docs/REQUIREMENTS-CLOUD-ENGINES.md)
 - **Cloud model availability**: `VinetasClient.cloudAvailability` (`CloudModelAvailability`, an actor in `Sources/SwiftVinetas/Cloud/`) asks each vendor which models the configured key can use. Nothing touches the network at init.
   - *API*: `snapshot(for:)` (cached, no network), `refresh(_:force:)`, `availableModels()`, `isAvailable(_:)`, and `updates` (an `AsyncStream<CloudAvailabilitySnapshot>`; each access is its own stream). A `CloudAvailabilitySnapshot` carries `status` (`available`, `noKey`, `keyRejected(reason:)`, `unreachable`, `unsupported`), `modelIDs` (Vinetas ids), `checkedAt`, `shutdownDates`, and `isChecked`. **UIs render from `snapshot(for:)` and `updates`**, not by awaiting `availableModels()` / `isAvailable(_:)`, which may wait up to 40 s on a network check.
   - *Cache*: fresh for 24 h; stale at once when the key's salted fingerprint changes or a key is added or removed. No key means `.noKey` with no request. A failed check keeps the last good models with status `.unreachable`, and the vendor is not asked again for 5 minutes unless `force` is set or the key changed. With no earlier snapshot a failure yields every known model, *not checked* (`isChecked == false`, memory only). Each check, retries and pages included, is cut off after 40 s; concurrent refreshes of one vendor share one check.
@@ -57,7 +57,7 @@ A host that only edits prompts links `VinetasUI` and `VinetasVocabulary`; see th
 ## Queryable Codemap
 
 A prebuilt [graphify](https://pypi.org/project/graphifyy/) knowledge graph of this
-codebase lives in [`graphify-out/`](graphify-out/) (4347 nodes · 7458 edges). **Prefer
+codebase lives in [`graphify-out/`](graphify-out/) (4865 nodes · 8599 edges). **Prefer
 querying it before grepping** for architecture or "what connects to what" questions:
 
 ```bash

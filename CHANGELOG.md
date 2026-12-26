@@ -1,6 +1,6 @@
 ---
 type: doc
-updated: 2026-12-11
+updated: 2026-12-25
 ---
 
 # Changelog
@@ -10,6 +10,12 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
+
+## [0.30.0] - 2026-12-25
+
+### Removed
+
+- **Breaking:** the Black Forest Labs and Stability AI cloud vendors: `CloudProvider.blackForestLabs` and `.stabilityAI`, their four models (`bfl-flux-2-pro`, `bfl-flux-2-flex`, `stability-core`, `stability-ultra`), their HTTP adapters and the `BFL_API_KEY` and `STABILITY_API_KEY` variables. Neither adapter had ever run against its live service, and the Vinetas app shipped them switched off. A storyboard that names one of these models now gets the unknown-model error. The code is in the history before this change.
 
 ## [0.29.0] - 2026-12-11
 
@@ -148,7 +154,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - glosa-av follow-up: a whitespace-only `prompt` should be treated as empty upstream. Until then
   `vinetas storyboard` reports it as a per-panel error.
 
-[Unreleased]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.28.0...HEAD
+[Unreleased]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.29.0...v0.30.0
+[0.29.0]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.27.2...v0.28.0
 [0.27.2]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.27.1...v0.27.2
 [0.26.0]: https://github.com/intrusive-memory/SwiftVinetas/compare/v0.25.0...v0.26.0
